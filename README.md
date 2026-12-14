@@ -27,6 +27,16 @@ npm run dev
 
 O primeiro acesso do gestor cria a organização dele automaticamente, como **admin**.
 
+### Como usar (até aqui)
+
+1. Entre em `/login` e crie um evento (formato 75 ou 90).
+2. Crie uma rodada (tipo de jogo, prêmios, regras) e clique em **Iniciar rodada**.
+3. Abra a **tela da TV** (botão no evento) no monitor ou TV.
+4. No painel de sorteio, digite cada número que sair do globo e confirme. A TV atualiza na hora.
+
+> Tempo real: o app usa canais de *Broadcast* do Supabase Realtime. Eles funcionam com a configuração
+> padrão do projeto. Não ative "somente canais privados" nas configurações do Realtime.
+
 ## Scripts
 
 | Comando | O que faz |

@@ -25,9 +25,27 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 - Gerador de cartelas válidas (seeds e testes)
 - **44 testes** passando
 
+## ✅ Etapa 3: Evento e rodadas
+- Lista de eventos (`/gestor`), criação (`/gestor/evento/novo`) e página do evento (`/gestor/evento/[id]`)
+- Evento: nome, data, formato 75/90 (bloqueado após a 1ª cartela), cartela no celular, aviso de marcação esquecida
+- Rodadas: tipo de jogo (conforme o formato), quantidade e descrição dos prêmios, repetir ganhador,
+  modo dormido, modo de empate (só aparece com mais de 1 prêmio)
+- Iniciar (só uma rodada em andamento por vez), encerrar manualmente (com auditoria) e excluir rodada não iniciada
+- Links da TV: abrir e copiar
+
+## ✅ Etapa 4: Sorteio + TV em tempo real
+- Painel de sorteio (`/gestor/evento/[id]/rodada/[rid]`): teclado numérico grande, confirmação em tela cheia,
+  teclado físico (números, Enter, Esc, Backspace), desfazer último (com confirmação e auditoria),
+  ordem do sorteio e painel com todos os números
+- Validações no servidor: rodada em andamento, faixa do formato, número repetido, conflito entre dois aparelhos
+- TV (`/tv/[token]`): último número gigante com letra e animação, 5 anteriores, painel completo,
+  rodada, tipo de jogo, prêmio da vez, aviso da regra de dormido, botão de tela cheia
+- Tempo real: o servidor envia um aviso pelo Supabase Realtime (Broadcast) e cada tela busca o estado completo
+  (`/api/tv/[token]`). Também atualiza ao reconectar, ao voltar para a aba e a cada 10–15 s, por segurança.
+- Indicador "Ao vivo / Reconectando" no gestor e na TV
+- 47 testes passando
+
 ## ⏭️ Próximas
-3. Evento e rodadas (CRUD + configurações)
-4. Sorteio + TV em tempo real
 5. Cadastro de cartelas por foto
 6. Gestão do jogo (ranking, alertas, conferência, prêmios, empate)
 7. Participante (QR, marcação, BINGO)
