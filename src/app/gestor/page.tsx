@@ -6,6 +6,7 @@ import { nomeFormato } from "@/lib/engine";
 import { CAMPOS_FORMATO, formatoDoEvento } from "@/lib/formato-evento";
 import { exigirMembro } from "@/lib/server/contexto";
 import { formatarData } from "@/lib/rotulos";
+import { ExcluirEvento } from "./excluir-evento";
 
 const STATUS_EVENTO: Record<string, { texto: string; classe: string }> = {
   preparacao: { texto: "Em preparação", classe: "bg-nevoa text-apagado" },
@@ -67,11 +68,8 @@ async function ListaEventos() {
           {eventos.map((e) => {
             const status = STATUS_EVENTO[e.status] ?? STATUS_EVENTO.preparacao;
             return (
-              <li key={e.id}>
-                <Link
-                  href={`/gestor/evento/${e.id}`}
-                  className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-nevoa/60"
-                >
+              <li key={e.id} className="flex items-center gap-1 pr-3 transition-colors hover:bg-nevoa/60">
+                <Link href={`/gestor/evento/${e.id}`} className="flex min-w-0 flex-1 items-center gap-4 py-4 pl-5">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-campo bg-nevoa">
                     <IconeFormato formato={formatoDoEvento(e)} />
                   </span>
@@ -88,6 +86,7 @@ async function ListaEventos() {
                     {status.texto}
                   </span>
                 </Link>
+                {admin && <ExcluirEvento eventId={e.id} nome={e.nome} />}
               </li>
             );
           })}

@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { IconePadrao } from "@/components/icone-padrao";
 import { cx } from "@/components/ui";
 import { nomeFormato, rotuloPadroes, type Formato, type Padrao } from "@/lib/engine";
 import { formatarData, ROTULO_DORMIDO, ROTULO_EMPATE, ROTULO_STATUS_RODADA } from "@/lib/rotulos";
+import { ExcluirEvento } from "../../excluir-evento";
 import { FormEvento } from "../form-evento";
 import { AcoesRodada } from "./acoes-rodada";
 import { FormRodada } from "./form-rodada";
@@ -69,7 +71,12 @@ export function VisaoEvento({
             </span>
           </div>
         </div>
-        <LinkTV tvToken={evento.tv_token} />
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/gestor/evento/${evento.id}/cartelas`} className={cx.botaoAzul}>
+            Cartelas
+          </Link>
+          <LinkTV tvToken={evento.tv_token} />
+        </div>
       </header>
 
       <section aria-labelledby="titulo-rodadas">
@@ -156,6 +163,10 @@ export function VisaoEvento({
           </summary>
           <div className="mt-6">
             <FormEvento evento={evento} />
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-traco pt-6">
+              <p className="text-sm text-apagado">Excluir apaga o evento e tudo o que há nele.</p>
+              <ExcluirEvento eventId={evento.id} nome={evento.nome} variante="botao" />
+            </div>
           </div>
         </details>
       )}

@@ -16,13 +16,27 @@ export default function LayoutGestor({ children }: LayoutProps<"/gestor">) {
       <header className="sticky top-0 z-10 border-b-[1.5px] border-traco bg-papel/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/gestor" aria-label="Início">
-            <Logo />
+            <Logo nomeSoEmTelaGrande />
           </Link>
-          <form action={sair}>
-            <button className="min-h-10 rounded-campo px-3 text-sm font-medium text-apagado hover:bg-nevoa hover:text-tinta">
-              Sair
-            </button>
-          </form>
+          <nav className="flex items-center gap-1">
+            <Link
+              href="/gestor"
+              className="min-h-10 rounded-campo px-3 py-2.5 text-sm font-medium text-apagado hover:bg-nevoa hover:text-tinta"
+            >
+              Eventos
+            </Link>
+            <Link
+              href="/gestor/equipe"
+              className="min-h-10 rounded-campo px-3 py-2.5 text-sm font-medium text-apagado hover:bg-nevoa hover:text-tinta"
+            >
+              Equipe
+            </Link>
+            <form action={sair}>
+              <button className="min-h-10 rounded-campo px-3 text-sm font-medium text-apagado hover:bg-nevoa hover:text-tinta">
+                Sair
+              </button>
+            </form>
+          </nav>
         </div>
       </header>
       {children}

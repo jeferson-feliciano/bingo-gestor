@@ -4,6 +4,7 @@ const baseBotao =
 
 export const cx = {
   botao: `${baseBotao} bg-tinta text-white hover:bg-[#2c3160]`,
+  botaoAzul: `${baseBotao} bg-letra-b text-white hover:bg-[#2559d9]`,
   botaoVivo: `${baseBotao} bg-letra-n text-white hover:bg-[#0e8f71]`,
   botaoSecundario: `${baseBotao} border-[1.5px] border-traco bg-papel text-tinta hover:border-apagado/50`,
   botaoPerigo:

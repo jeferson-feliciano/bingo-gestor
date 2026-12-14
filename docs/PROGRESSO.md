@@ -66,10 +66,30 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 - Painel, cores, teclado e TV se ajustam ao formato (ex.: 12 números por letra no 1 a 60)
 - Migration `20261214020000_formato_configuravel.sql`; 62 testes
 
+## ✅ Etapa 5: Cadastro de cartelas por foto
+- `/gestor/evento/[id]/cartelas/nova`: tirar foto, reduzida no celular para no máximo 1600 px
+- A foto fica guardada no Storage, e o Claude (visão, saída estruturada) lê os números e a série
+- O gestor confere numa grade editável, com as células suspeitas em vermelho (validarGrade em tempo real)
+- Nome com sugestão de quem já está cadastrado (uma pessoa pode ter várias cartelas) e série opcional
+- Série e grade duplicadas são bloqueadas, com mensagem dizendo de quem é a cartela
+- QR code ao salvar (se "cartela no celular" estiver ligado). Também dá para digitar os números sem foto
+- `/gestor/evento/[id]/cartelas`: lista com busca, QR code de novo e exclusão de cartela (gestor)
+- Sem `ANTHROPIC_API_KEY`, o cadastro cai para digitação manual com a foto ao lado
+
+## ✅ Página do participante (parte da etapa 7)
+- `/p/[token]`: todas as cartelas da pessoa, último número, rodada e prêmio da vez, em tempo real
+- Marcação manual guardada no celular, com aviso de número esquecido no sorteio seguinte
+- Ainda falta: botão BINGO! (depende da etapa 6)
+
+## ✅ Equipe e exclusão de eventos
+- `/gestor/equipe`: adicionar pessoa (e-mail + senha inicial + papel Gestor/Ajudante), trocar papel, remover
+- Proteções: não remove a si mesmo e não deixa a equipe sem gestor
+- Excluir evento (lista e configurações), com confirmação digitando o nome. Apaga também as fotos
+- Migration `20261214030000_equipe.sql`
+
 ## ⏭️ Próximas
-5. Cadastro de cartelas por foto
 6. Gestão do jogo (ranking, alertas, conferência, prêmios, empate)
-7. Participante (QR, marcação, BINGO)
+7. Participante: botão BINGO!
 8. Relatório + acabamento + deploy
 
 ### Decisões tomadas na implementação

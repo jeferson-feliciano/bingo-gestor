@@ -302,3 +302,32 @@ export async function desfazerUltimo(roundId: string): Promise<ResultadoSorteio>
   await avisarMudanca(tvToken);
   return { ok: true, sorteios: await carregarSorteios(db, roundId) };
 }
+
+// ---------------------------------------------------------------------------
+// Excluir evento
+// ---------------------------------------------------------------------------
+
+export async function excluirEvento(eventId: string): Promise<EstadoForm> {
+  const { db, organizationId, user } = await exigirAdmin();
+  const { data: evento } = await db.from("events").select("id, nome").eq("id", eventId).maybeSingle();
+  if (!evento) return { erro: "Evento não encontrado." };
+
+  // Fotos das cartelas: <org>/<evento>/...
+  const pasta = `${organizationId}/${eventId}`;
+  const { data: fotos } = await db.storage.from("cartelas").list(pasta, { limit: 1000 });
+  if (fotos?.length) {
+    await db.storage.from("cartelas").remove(fotos.map((f) => `${pasta}/${f.name}`));
+  }
+
+  const { error } = await db.from("events").delete().eq("id", eventId);
+  if (error) return { erro: "Não foi possível excluir o evento." };
+
+  await db.from("audit_log").insert({
+    organization_id: organizationId,
+    actor: user.id,
+    acao: "excluir_evento",
+    payload: { event_id: eventId, nome: evento.nome },
+  });
+  revalidatePath("/gestor");
+  return { ok: `Evento "${evento.nome}" excluído.` };
+}
