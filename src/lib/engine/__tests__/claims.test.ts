@@ -79,7 +79,7 @@ describe("verificarCartela", () => {
   });
 
   it("cartela cheia com vários prêmios segue até o último", () => {
-    const e = estado({ config: config({ padrao: "cartela_cheia", qtdPremios: 3 }) });
+    const e = estado({ config: config({ padroes: ["cartela_cheia"], qtdPremios: 3 }) });
     expect(proximaPosicaoPremio(e)).toBe(1);
     expect(proximaPosicaoPremio({ ...e, premiacoes: [{ cartelaId: "A", instanciaId: "cartela-cheia" }] })).toBe(2);
   });

@@ -23,7 +23,7 @@ async function Sorteio({ params }: { params: Promise<{ id: string; rid: string }
   const { data: rodada } = await db
     .from("rounds")
     .select(
-      "id, ordem, padrao, status, qtd_premios, modo_dormido, prizes(posicao, descricao, winner_card_id), events(id, nome, formato, tv_token)",
+      "id, ordem, padroes, status, qtd_premios, modo_dormido, prizes(posicao, descricao, winner_card_id), events(id, nome, formato, tv_token)",
     )
     .eq("id", rid)
     .eq("event_id", id)
@@ -42,7 +42,7 @@ async function Sorteio({ params }: { params: Promise<{ id: string; rid: string }
     <CabecalhoESorteio
       evento={evento}
       ordem={rodada.ordem}
-      padrao={rodada.padrao as Padrao}
+      padroes={rodada.padroes as Padrao[]}
       status={status}
       qtdPremios={rodada.qtd_premios}
       modoDormido={rodada.modo_dormido as keyof typeof ROTULO_DORMIDO}

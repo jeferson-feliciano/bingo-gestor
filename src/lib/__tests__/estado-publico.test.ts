@@ -3,7 +3,7 @@ import { montarEstadoPublico } from "../estado-publico";
 
 const evento = { nome: "Teste", formato: "75" as const };
 const rodada = {
-  id: "r1", ordem: 1, padrao: "linha" as const, status: "em_andamento" as const,
+  id: "r1", ordem: 1, padroes: ["linha" as const], status: "em_andamento" as const,
   qtd_premios: 3, modo_dormido: "ate_proximo_numero" as const,
 };
 

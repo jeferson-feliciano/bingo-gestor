@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Grupo, Opcao } from "@/components/campos";
 import { IconePadrao } from "@/components/icone-padrao";
 import { cx } from "@/components/ui";
-import { FORMATOS, ROTULO_PADRAO, type Formato } from "@/lib/engine";
+import { FORMATOS, ROTULO_PADRAO, rotuloPadroes, type Formato, type Padrao } from "@/lib/engine";
 import { ROTULO_DORMIDO, ROTULO_EMPATE } from "@/lib/rotulos";
 import { criarRodada, type EstadoForm } from "../../actions";
 
@@ -16,11 +16,22 @@ const DESCRICAO_DORMIDO = {
 export function FormRodada({ eventId, formato }: { eventId: string; formato: Formato }) {
   const [qtd, setQtd] = useState(1);
   const [versao, setVersao] = useState(0);
+  const [padroes, setPadroes] = useState<Padrao[]>(["linha"]);
+
+  // Cartela cheia não combina com os outros (eles sempre fechariam antes).
+  const alternar = (p: Padrao) =>
+    setPadroes((atual) => {
+      if (atual.includes(p)) return atual.length > 1 ? atual.filter((x) => x !== p) : atual;
+      if (p === "cartela_cheia") return ["cartela_cheia"];
+      const sem: Padrao[] = atual.filter((x) => x !== "cartela_cheia");
+      return FORMATOS[formato].padroes.filter((x) => x === p || sem.includes(x));
+    });
   const [estado, acao, enviando] = useActionState(async (anterior: EstadoForm, form: FormData) => {
     const r = await criarRodada(anterior, form);
     if (r?.ok) {
       // Após criar, limpa o formulário.
       setQtd(1);
+      setPadroes(["linha"]);
       setVersao((v) => v + 1);
     }
     return r;
@@ -30,26 +41,37 @@ export function FormRodada({ eventId, formato }: { eventId: string; formato: For
     <form key={versao} action={acao} className="flex flex-col gap-7">
       <input type="hidden" name="event_id" value={eventId} />
 
-      <Grupo titulo="Tipo de jogo">
+      <Grupo
+        titulo="Tipo de jogo"
+        ajuda={
+          padroes.length > 1
+            ? `Ganha quem fechar primeiro: ${rotuloPadroes(padroes).toLowerCase()}.`
+            : "Marque mais de um para valer o que fechar primeiro."
+        }
+      >
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-          {FORMATOS[formato].padroes.map((p, i) => (
-            <label
-              key={p}
-              className="flex cursor-pointer flex-col items-start gap-3 rounded-campo border-[1.5px] border-traco bg-papel p-4 transition-colors has-checked:border-letra-b has-checked:bg-letra-b/5"
-            >
-              <span className="flex w-full items-start justify-between gap-2">
-                <IconePadrao formato={formato} padrao={p} />
-                <input
-                  type="radio"
-                  name="padrao"
-                  value={p}
-                  defaultChecked={i === 0}
-                  className="h-5 w-5 accent-letra-b"
-                />
-              </span>
-              <span className="font-semibold">{ROTULO_PADRAO[p]}</span>
-            </label>
-          ))}
+          {FORMATOS[formato].padroes.map((p) => {
+            const marcado = padroes.includes(p);
+            return (
+              <label
+                key={p}
+                className="flex cursor-pointer flex-col items-start gap-3 rounded-campo border-[1.5px] border-traco bg-papel p-4 transition-colors has-checked:border-letra-b has-checked:bg-letra-b/5"
+              >
+                <span className="flex w-full items-start justify-between gap-2">
+                  <IconePadrao formato={formato} padroes={[p]} />
+                  <input
+                    type="checkbox"
+                    name="padroes"
+                    value={p}
+                    checked={marcado}
+                    onChange={() => alternar(p)}
+                    className="h-5 w-5 accent-letra-b"
+                  />
+                </span>
+                <span className="font-semibold">{ROTULO_PADRAO[p]}</span>
+              </label>
+            );
+          })}
         </div>
       </Grupo>
 

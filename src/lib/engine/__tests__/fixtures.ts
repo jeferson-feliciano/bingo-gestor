@@ -30,7 +30,7 @@ export const cartelaC: Cartela = { id: "C", grade: grade75(5) };
 export function config(parcial: Partial<ConfigRodada> = {}): ConfigRodada {
   return {
     formato: "75",
-    padrao: "linha",
+    padroes: ["linha"],
     qtdPremios: 1,
     repetirGanhador: false,
     modoDormido: "ate_proximo_numero",

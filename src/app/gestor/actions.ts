@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { numeroValido, padraoDisponivel, type Formato, type Padrao } from "@/lib/engine";
+import { normalizarPadroes, numeroValido, type Formato } from "@/lib/engine";
 import { exigirAdmin } from "@/lib/server/contexto";
 import { carregarSorteios } from "@/lib/server/rodada";
 import { avisarMudanca } from "@/lib/server/tempo-real";
@@ -85,7 +85,6 @@ export async function atualizarEvento(_: EstadoForm, form: FormData): Promise<Es
 
 const esquemaRodada = z.object({
   eventId: z.uuid(),
-  padrao: z.enum(["linha", "coluna", "diagonal", "cantos", "duas_linhas", "cartela_cheia"]),
   qtdPremios: z.coerce.number().int().min(1, "Mínimo de 1 prêmio.").max(50, "Máximo de 50 prêmios."),
   modoDormido: z.enum(["ate_proximo_numero", "qualquer_momento"]),
   modoEmpate: z.enum(["volta_ao_jogo", "leva_proximo"]),
@@ -95,7 +94,6 @@ export async function criarRodada(_: EstadoForm, form: FormData): Promise<Estado
   const { db, organizationId } = await exigirAdmin();
   const dados = esquemaRodada.safeParse({
     eventId: form.get("event_id"),
-    padrao: form.get("padrao"),
     qtdPremios: form.get("qtd_premios"),
     modoDormido: form.get("modo_dormido"),
     modoEmpate: form.get("modo_empate"),
@@ -105,9 +103,11 @@ export async function criarRodada(_: EstadoForm, form: FormData): Promise<Estado
 
   const { data: evento } = await db.from("events").select("formato").eq("id", d.eventId).single();
   if (!evento) return { erro: "Evento não encontrado." };
-  if (!padraoDisponivel(evento.formato as Formato, d.padrao as Padrao)) {
-    return { erro: "Este tipo de jogo não existe no formato do evento." };
-  }
+  const padroes = normalizarPadroes(
+    evento.formato as Formato,
+    form.getAll("padroes").map((v) => String(v)),
+  );
+  if (!padroes.ok) return { erro: padroes.erro };
 
   const { data: ultima } = await db
     .from("rounds")
@@ -123,7 +123,7 @@ export async function criarRodada(_: EstadoForm, form: FormData): Promise<Estado
       organization_id: organizationId,
       event_id: d.eventId,
       ordem: (ultima?.ordem ?? 0) + 1,
-      padrao: d.padrao,
+      padroes: padroes.padroes,
       qtd_premios: d.qtdPremios,
       repetir_ganhador: marcado(form.get("repetir_ganhador")),
       modo_dormido: d.modoDormido,

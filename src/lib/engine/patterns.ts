@@ -83,3 +83,45 @@ export function instancias(formato: Formato, padrao: Padrao): Instancia[] {
 export function instanciaPorId(formato: Formato, padrao: Padrao, id: string): Instancia | undefined {
   return instancias(formato, padrao).find((i) => i.id === id);
 }
+
+/** Instâncias de vários padrões juntos (linha OU coluna OU diagonal…), sem repetir. */
+export function instanciasDe(formato: Formato, padroes: readonly Padrao[]): Instancia[] {
+  const vistos = new Set<string>();
+  const out: Instancia[] = [];
+  for (const p of padroes) {
+    for (const inst of instancias(formato, p)) {
+      if (!vistos.has(inst.id)) {
+        vistos.add(inst.id);
+        out.push(inst);
+      }
+    }
+  }
+  return out;
+}
+
+export type ResultadoPadroes = { ok: true; padroes: Padrao[] } | { ok: false; erro: string };
+
+/**
+ * Valida e ordena os padrões escolhidos para uma rodada.
+ * "Cartela cheia" não combina com outros: qualquer outro padrão sempre fecharia antes.
+ */
+export function normalizarPadroes(formato: Formato, escolhidos: readonly string[]): ResultadoPadroes {
+  const disponiveis = FORMATOS[formato].padroes;
+  const unicos = [...new Set(escolhidos)];
+  if (unicos.length === 0) return { ok: false, erro: "Escolha pelo menos um tipo de jogo." };
+  const invalido = unicos.find((p) => !disponiveis.includes(p as Padrao));
+  if (invalido) return { ok: false, erro: "Um dos tipos de jogo escolhidos não existe neste formato." };
+  if (unicos.includes("cartela_cheia") && unicos.length > 1) {
+    return { ok: false, erro: "Cartela cheia não combina com outros tipos: eles sempre fechariam antes." };
+  }
+  return { ok: true, padroes: disponiveis.filter((p) => unicos.includes(p)) };
+}
+
+export function padraoPorInstancia(instanciaId: string): Padrao {
+  if (instanciaId.startsWith("linhas-")) return "duas_linhas";
+  if (instanciaId.startsWith("linha-")) return "linha";
+  if (instanciaId.startsWith("coluna-")) return "coluna";
+  if (instanciaId.startsWith("diagonal-")) return "diagonal";
+  if (instanciaId === "cantos") return "cantos";
+  return "cartela_cheia";
+}

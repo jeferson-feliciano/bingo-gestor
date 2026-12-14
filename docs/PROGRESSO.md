@@ -52,6 +52,12 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 - Rodadas em linha do tempo numerada; tipo de jogo escolhido por miniatura da cartela com o padrão destacado
 - Formato do evento com miniatura da cartela (5×5 ou 3×9)
 
+## ✅ Vários tipos de jogo na mesma rodada
+- A rodada aceita mais de um tipo (ex.: linha, coluna ou diagonal), e ganha quem fechar primeiro
+- "Cartela cheia" não combina com outros tipos, porque eles sempre fechariam antes
+- Banco: `rounds.padroes` (lista) no lugar de `rounds.padrao` (migration `20261214010000_varios_padroes.sql`)
+- 55 testes
+
 ## ⏭️ Próximas
 5. Cadastro de cartelas por foto
 6. Gestão do jogo (ranking, alertas, conferência, prêmios, empate)

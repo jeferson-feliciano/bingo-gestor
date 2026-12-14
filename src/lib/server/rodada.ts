@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { montarEstadoPublico, type EstadoPublico } from "@/lib/estado-publico";
 import type { Formato } from "@/lib/engine";
 
-const CAMPOS_RODADA = "id, event_id, ordem, padrao, status, qtd_premios, modo_dormido";
+const CAMPOS_RODADA = "id, event_id, ordem, padroes, status, qtd_premios, modo_dormido";
 
 /** Números sorteados (não desfeitos) de uma rodada, na ordem. */
 export async function carregarSorteios(db: SupabaseClient, roundId: string): Promise<number[]> {

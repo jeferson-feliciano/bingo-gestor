@@ -1,5 +1,5 @@
 import { numerosDaGrade } from "./formats";
-import { instancias } from "./patterns";
+import { instanciasDe } from "./patterns";
 import type { Cartela, Fechamento, Formato, Grade, Instancia, Padrao } from "./types";
 
 /** Números (não nulos) que compõem uma instância nesta cartela. */
@@ -47,10 +47,10 @@ export function fechamentoDaInstancia(
 export function detectarFechamentos(
   cartelas: readonly Cartela[],
   formato: Formato,
-  padrao: Padrao,
+  padroes: readonly Padrao[],
   sorteios: readonly number[],
 ): Fechamento[] {
-  const insts = instancias(formato, padrao);
+  const insts = instanciasDe(formato, padroes);
   const indices = indicePorNumero(sorteios);
   const out: Fechamento[] = [];
   for (const cartela of cartelas) {
@@ -73,14 +73,14 @@ export interface LinhaRanking {
   numerosFaltantes: number[];
 }
 
-/** Ranking "quem está perto de ganhar" para um padrão. */
+/** Ranking "quem está perto de ganhar" para os padrões da rodada. */
 export function ranking(
   cartelas: readonly Cartela[],
   formato: Formato,
-  padrao: Padrao,
+  padroes: readonly Padrao[],
   sorteios: readonly number[],
 ): LinhaRanking[] {
-  const insts = instancias(formato, padrao);
+  const insts = instanciasDe(formato, padroes);
   const sorteados = new Set(sorteios);
 
   const linhas = cartelas.map((cartela) => {

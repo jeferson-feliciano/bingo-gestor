@@ -1,4 +1,4 @@
-import { ROTULO_PADRAO, type Formato, type ModoDormido, type Padrao } from "@/lib/engine";
+import { rotuloPadroes, type Formato, type ModoDormido, type Padrao } from "@/lib/engine";
 
 /** Estado da rodada exibido na TV (sem dados internos nem tokens). */
 export interface EstadoPublico {
@@ -6,7 +6,7 @@ export interface EstadoPublico {
   rodada: {
     id: string;
     ordem: number;
-    padrao: Padrao;
+    padroes: Padrao[];
     rotuloPadrao: string;
     status: "rascunho" | "em_andamento" | "encerrada";
     qtdPremios: number;
@@ -21,7 +21,7 @@ export interface EstadoPublico {
 interface LinhaRodada {
   id: string;
   ordem: number;
-  padrao: Padrao;
+  padroes: Padrao[];
   status: "rascunho" | "em_andamento" | "encerrada";
   qtd_premios: number;
   modo_dormido: ModoDormido;
@@ -51,8 +51,8 @@ export function montarEstadoPublico(
     rodada: rodada && {
       id: rodada.id,
       ordem: rodada.ordem,
-      padrao: rodada.padrao,
-      rotuloPadrao: ROTULO_PADRAO[rodada.padrao],
+      padroes: rodada.padroes,
+      rotuloPadrao: rotuloPadroes(rodada.padroes),
       status: rodada.status,
       qtdPremios: rodada.qtd_premios,
       modoDormido: rodada.modo_dormido,

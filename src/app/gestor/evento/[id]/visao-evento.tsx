@@ -1,6 +1,6 @@
 import { IconePadrao } from "@/components/icone-padrao";
 import { cx } from "@/components/ui";
-import { ROTULO_PADRAO, type Formato, type Padrao } from "@/lib/engine";
+import { rotuloPadroes, type Formato, type Padrao } from "@/lib/engine";
 import { formatarData, ROTULO_DORMIDO, ROTULO_EMPATE, ROTULO_STATUS_RODADA } from "@/lib/rotulos";
 import { FormEvento } from "../form-evento";
 import { AcoesRodada } from "./acoes-rodada";
@@ -21,7 +21,7 @@ export interface DadosEvento {
 export interface DadosRodada {
   id: string;
   ordem: number;
-  padrao: Padrao;
+  padroes: Padrao[];
   status: "rascunho" | "em_andamento" | "encerrada";
   qtd_premios: number;
   repetir_ganhador: boolean;
@@ -102,11 +102,11 @@ export function VisaoEvento({
                   <div className={`${cx.painel} flex min-w-0 flex-1 flex-col gap-4 p-5 sm:flex-row sm:items-start`}>
                     <div className="flex min-w-0 flex-1 gap-4">
                       <span className="mt-1 hidden sm:block">
-                        <IconePadrao formato={evento.formato} padrao={r.padrao} />
+                        <IconePadrao formato={evento.formato} padroes={r.padroes} />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-lg font-bold">{ROTULO_PADRAO[r.padrao]}</span>
+                          <span className="text-lg font-bold">{rotuloPadroes(r.padroes)}</span>
                           <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${SELO[r.status]}`}>
                             {ROTULO_STATUS_RODADA[r.status]}
                           </span>

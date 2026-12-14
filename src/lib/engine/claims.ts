@@ -1,5 +1,5 @@
 import { fechamentoDaInstancia, faltantes, indicePorNumero } from "./evaluate";
-import { instancias } from "./patterns";
+import { instanciasDe } from "./patterns";
 import type { Cartela, EstadoRodada, Fechamento, RefInstancia } from "./types";
 
 export type StatusVerificacao =
@@ -71,7 +71,7 @@ export function verificarCartela(
   const indices = indicePorNumero(estado.sorteios);
   const sorteados = new Set(estado.sorteios);
 
-  const elegiveis = instancias(config.formato, config.padrao).filter(
+  const elegiveis = instanciasDe(config.formato, config.padroes).filter(
     (inst) => !bloqueadas.has(chave({ cartelaId: cartela.id, instanciaId: inst.id })),
   );
 

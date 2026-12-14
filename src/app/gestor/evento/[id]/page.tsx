@@ -34,7 +34,7 @@ async function DetalheEvento({ params }: { params: Promise<{ id: string }> }) {
     db
       .from("rounds")
       .select(
-        "id, ordem, padrao, status, qtd_premios, repetir_ganhador, modo_dormido, modo_empate, prizes(posicao, descricao)",
+        "id, ordem, padroes, status, qtd_premios, repetir_ganhador, modo_dormido, modo_empate, prizes(posicao, descricao)",
       )
       .eq("event_id", id)
       .order("ordem", { ascending: true }),

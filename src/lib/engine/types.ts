@@ -34,7 +34,8 @@ export type ModoEmpate = "volta_ao_jogo" | "leva_proximo";
 
 export interface ConfigRodada {
   formato: Formato;
-  padrao: Padrao;
+  /** Um ou mais tipos de jogo; vale o que fechar primeiro. */
+  padroes: Padrao[];
   qtdPremios: number;
   repetirGanhador: boolean;
   modoDormido: ModoDormido;

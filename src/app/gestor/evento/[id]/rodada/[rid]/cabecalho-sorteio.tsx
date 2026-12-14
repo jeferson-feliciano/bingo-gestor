@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { IconePadrao } from "@/components/icone-padrao";
 import { cx } from "@/components/ui";
-import { ROTULO_PADRAO, type Formato, type Padrao } from "@/lib/engine";
+import { rotuloPadroes, type Formato, type Padrao } from "@/lib/engine";
 import { ROTULO_DORMIDO, ROTULO_STATUS_RODADA } from "@/lib/rotulos";
 import { PainelSorteio } from "./painel-sorteio";
 
@@ -9,7 +9,7 @@ import { PainelSorteio } from "./painel-sorteio";
 export function CabecalhoESorteio(p: {
   evento: { id: string; nome: string; formato: Formato; tv_token: string };
   ordem: number;
-  padrao: Padrao;
+  padroes: Padrao[];
   status: keyof typeof ROTULO_STATUS_RODADA;
   qtdPremios: number;
   modoDormido: keyof typeof ROTULO_DORMIDO;
@@ -24,10 +24,10 @@ export function CabecalhoESorteio(p: {
           Voltar para {p.evento.nome}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-4">
-          <IconePadrao formato={p.evento.formato} padrao={p.padrao} />
+          <IconePadrao formato={p.evento.formato} padroes={p.padroes} />
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight">
-              Rodada {p.ordem}: {ROTULO_PADRAO[p.padrao]}
+              Rodada {p.ordem}: {rotuloPadroes(p.padroes)}
             </h1>
             <p className="text-sm text-apagado">
               {ROTULO_STATUS_RODADA[p.status]}

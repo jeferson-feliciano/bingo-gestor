@@ -34,6 +34,13 @@ export const ROTULO_PADRAO: Record<Padrao, string> = {
   cartela_cheia: "Cartela cheia",
 };
 
+/** "Linha", "Linha ou coluna", "Linha, coluna ou diagonal". */
+export function rotuloPadroes(padroes: readonly Padrao[]): string {
+  const nomes = padroes.map((p, i) => (i === 0 ? ROTULO_PADRAO[p] : ROTULO_PADRAO[p].toLowerCase()));
+  if (nomes.length <= 1) return nomes[0] ?? "";
+  return `${nomes.slice(0, -1).join(", ")} ou ${nomes.at(-1)}`;
+}
+
 export const LETRAS_BINGO = ["B", "I", "N", "G", "O"] as const;
 
 export function padraoDisponivel(formato: Formato, padrao: Padrao): boolean {
