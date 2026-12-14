@@ -116,7 +116,14 @@ export function CentralJogo({ roundId, formato, painel, onPainel }: Props) {
           </div>
         ) : (
           <div key={grupo[0].cartelaId} className="rounded-painel border-[1.5px] border-letra-n bg-letra-n/8 p-4">
-            <p className="text-lg font-extrabold text-letra-n">Bingo! {grupo[0].nome}</p>
+            <p className="text-lg font-extrabold text-letra-n">
+              Bingo! {grupo[0].nome}
+              {grupo[0].pedidoPeloCelular && (
+                <span className="ml-2 rounded-full bg-letra-n px-2.5 py-0.5 align-middle text-xs font-bold text-white">
+                  pediu pelo celular
+                </span>
+              )}
+            </p>
             <p className="text-sm text-apagado">
               {rotuloCartela(grupo[0])}. Fechou {grupo[0].rotulo.toLowerCase()} com o {grupo[0].numero}.
             </p>

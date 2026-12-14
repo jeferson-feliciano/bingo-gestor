@@ -33,6 +33,8 @@ export interface Jogo {
   formato: Formato;
   estado: EstadoRodada;
   cartelas: CartelaJogo[];
+  /** Cartelas com pedido de bingo pelo celular ainda não conferido. */
+  pedidosCelular: Set<string>;
   premios: {
     posicao: number;
     descricao: string | null;
@@ -61,7 +63,7 @@ export async function carregarJogo(db: SupabaseClient, roundId: string): Promise
   };
   const formato = formatoDoEvento(ev);
 
-  const [sorteios, { data: premios }, { data: consumidas }, { data: cards }] = await Promise.all([
+  const [sorteios, { data: premios }, { data: consumidas }, { data: cards }, { data: pedidos }] = await Promise.all([
     carregarSorteios(db, roundId),
     db
       .from("prizes")
@@ -70,6 +72,7 @@ export async function carregarJogo(db: SupabaseClient, roundId: string): Promise
       .order("posicao"),
     db.from("consumed_instances").select("card_id, instancia").eq("round_id", roundId),
     db.from("cards").select("id, codigo_interno, serial, grade, participants(nome)").eq("event_id", ev.id),
+    db.from("claims").select("card_id").eq("round_id", roundId).eq("origem", "botao").eq("status", "pendente"),
   ]);
 
   const listaPremios = premios ?? [];
@@ -102,6 +105,7 @@ export async function carregarJogo(db: SupabaseClient, roundId: string): Promise
       serial: c.serial,
       nome: (c.participants as unknown as { nome: string } | null)?.nome ?? "Sem nome",
     })),
+    pedidosCelular: new Set((pedidos ?? []).map((p) => p.card_id as string)),
     premios: listaPremios,
   };
 }
@@ -126,6 +130,7 @@ export function montarPainel(jogo: Jogo): PainelJogo {
       ? alertasDoGestor(estado, cartelas).map((a) => ({
           ...meta(porId.get(a.cartelaId)!),
           tipo: a.tipo,
+          pedidoPeloCelular: jogo.pedidosCelular.has(a.cartelaId),
           instanciaId: a.instanciaId,
           rotulo: a.rotulo,
           numero: estado.sorteios[a.fechadoNoSorteio],

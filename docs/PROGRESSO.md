@@ -102,13 +102,19 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 - **TV**: anúncio "BINGO! Nome" por 25 s e lista de ganhadores; o celular do participante também mostra a lista
 - Motor: `avaliarConfirmacao` + testes (70 no total)
 
-## ⏭️ Próximas
-7. Participante: botão BINGO!
-8. Relatório + acabamento + deploy
+## ✅ Etapa 7: Botão BINGO! no celular
+- Botão fixo na tela do participante durante a rodada. O servidor confere **todas** as cartelas da pessoa
+  com os números sorteados (nunca com as marcações) e responde: bingo enviado, dormido ou quanto falta
+- Pedido válido fica registrado (`claims`, origem "botao") e aparece no painel do gestor como
+  "pediu pelo celular". Ao confirmar o ganhador, o pedido é marcado como confirmado
 
-### Decisões tomadas na implementação
-- Empate no modo "volta ao jogo": a instância usada pelo perdedor é **consumida**. Ele segue no jogo,
-  mas precisa fechar outra linha, coluna etc.
-- Quando há mais de uma instância válida na mesma cartela, vale a que fechou primeiro.
-- Participante e TV não acessam o banco diretamente: rotas de servidor validam o token. O tempo real
-  para eles será via Supabase Realtime Broadcast.
+## ✅ Etapa 8: Relatório do evento
+- `/gestor/evento/[id]/relatorio`: resumo (rodadas, prêmios entregues, cartelas, participantes) e, por rodada,
+  ganhadores com cartela, série, padrão, número que fechou e horário, além de desempates, exceções e a ordem dos números
+- **Imprimir** (layout próprio para papel) e **Baixar planilha** (CSV com `;`, abre direto no Excel)
+
+## ⏭️ Ideias para depois
+- Testes de ponta a ponta (Playwright) contra um Supabase de teste
+- Desfazer uma premiação feita por engano
+- Mostrar o empate também na TV
+- Plataforma para vários organizadores (a estrutura já está pronta)

@@ -70,6 +70,15 @@ async function premiar(
     );
   }
 
+  await db
+    .from("claims")
+    .update({ status: "confirmada" })
+    .eq("round_id", jogo.rodada.id)
+    .eq("status", "pendente")
+    .in(
+      "card_id",
+      premiacoes.map((p) => p.cartelaId),
+    );
   await db.from("claims").insert(
     premiacoes.map((p) => ({
       organization_id: organizationId,

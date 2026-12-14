@@ -10,6 +10,8 @@ export interface MetaCartela {
 
 export interface AlertaPainel extends MetaCartela {
   tipo: "bingo_detectado" | "bingo_dormido";
+  /** A própria pessoa apertou "BINGO!" no celular. */
+  pedidoPeloCelular: boolean;
   instanciaId: string;
   rotulo: string;
   /** Número que fechou. */

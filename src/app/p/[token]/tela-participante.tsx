@@ -8,6 +8,7 @@ import { cx } from "@/components/ui";
 import { HEX_LETRA, letraDaCor, type Letra } from "@/lib/cores";
 import { comoFormato, LETRAS_BINGO, numerosEsquecidos, type Grade } from "@/lib/engine";
 import { useCanalEvento } from "@/lib/realtime/use-canal-evento";
+import type { RespostaBingo } from "../../api/p/[token]/bingo/route";
 import type { DadosParticipante } from "@/lib/server/participante";
 
 type Marcas = Record<string, number[]>;
@@ -80,6 +81,22 @@ export function TelaParticipante({ token, inicial }: { token: string; inicial: D
   const rodada = estado.rodada;
   const emAndamento = rodada?.status === "em_andamento";
 
+  const [resposta, setResposta] = useState<RespostaBingo | null>(null);
+  const [enviandoBingo, setEnviandoBingo] = useState(false);
+
+  async function pedirBingo() {
+    setEnviandoBingo(true);
+    try {
+      const r = await fetch(`/api/p/${token}/bingo`, { method: "POST" });
+      setResposta(await r.json());
+    } catch {
+      setResposta({ status: "sem_rodada", mensagem: "Sem conexão. Tente de novo ou fale com o gestor." });
+    } finally {
+      // Evita toques repetidos em sequência.
+      setTimeout(() => setEnviandoBingo(false), 3000);
+    }
+  }
+
   const alternar = (codigo: string, n: number) => {
     const lista = new Set(marcas[codigo] ?? []);
     if (lista.has(n)) lista.delete(n);
@@ -88,7 +105,7 @@ export function TelaParticipante({ token, inicial }: { token: string; inicial: D
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-5">
+    <main className={`mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-5 ${emAndamento ? "pb-32" : ""}`}>
       <header className="flex items-center justify-between">
         <Logo />
         <IndicadorConexao status={conexao} />
@@ -161,6 +178,61 @@ export function TelaParticipante({ token, inicial }: { token: string; inicial: D
           />
         );
       })}
+
+      {emAndamento && (
+        <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-nevoa via-nevoa/95 to-transparent px-4 pt-6 pb-5">
+          <div className="mx-auto max-w-md">
+            <button
+              type="button"
+              onClick={pedirBingo}
+              disabled={enviandoBingo}
+              className="flex min-h-16 w-full items-center justify-center rounded-painel text-2xl font-black tracking-tight text-white shadow-[0_8px_24px_rgba(26,29,58,0.25)] transition-transform active:scale-[0.98] disabled:opacity-60"
+              style={{ background: "linear-gradient(90deg,#2f6bff,#e6366f,#11a683,#f59e0b,#7a4beb)" }}
+            >
+              {enviandoBingo ? "Conferindo…" : "BINGO!"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {resposta && (
+        <div
+          className="fixed inset-0 z-30 flex items-end justify-center bg-tinta/55 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Resposta do bingo"
+        >
+          <div className="w-full max-w-md rounded-painel bg-papel p-6 text-center">
+            <p
+              className={`text-3xl font-black tracking-tight ${
+                resposta.status === "bingo"
+                  ? "text-letra-n"
+                  : resposta.status === "dormido"
+                    ? "text-[#a86a00]"
+                    : "text-tinta"
+              }`}
+            >
+              {resposta.status === "bingo"
+                ? "Bingo!"
+                : resposta.status === "dormido"
+                  ? "Passou o tempo"
+                  : resposta.status === "nao_completo"
+                    ? "Ainda não"
+                    : "Atenção"}
+            </p>
+            {resposta.rotulo && resposta.status !== "nao_completo" && (
+              <p className="mt-1 font-semibold text-apagado">
+                {resposta.rotulo}
+                {resposta.codigo ? `, cartela ${resposta.codigo}` : ""}
+              </p>
+            )}
+            <p className="mt-3 text-lg">{resposta.mensagem}</p>
+            <button type="button" onClick={() => setResposta(null)} className={`${cx.botao} mt-6 w-full`}>
+              Ok
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

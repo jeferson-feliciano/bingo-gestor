@@ -13,7 +13,7 @@ async function sair() {
 export default function LayoutGestor({ children }: LayoutProps<"/gestor">) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="sticky top-0 z-10 border-b-[1.5px] border-traco bg-papel/90 backdrop-blur">
+      <header className="sticky top-0 z-10 print:hidden border-b-[1.5px] border-traco bg-papel/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/gestor" aria-label="Início">
             <Logo nomeSoEmTelaGrande />
