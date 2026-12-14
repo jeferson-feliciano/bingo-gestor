@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Grupo, Opcao } from "@/components/campos";
 import { IconePadrao } from "@/components/icone-padrao";
 import { cx } from "@/components/ui";
-import { FORMATOS, ROTULO_PADRAO, rotuloPadroes, type Formato, type Padrao } from "@/lib/engine";
+import { padroesDoFormato, ROTULO_PADRAO, rotuloPadroes, type FormatoEntrada, type Padrao } from "@/lib/engine";
 import { ROTULO_DORMIDO, ROTULO_EMPATE } from "@/lib/rotulos";
 import { criarRodada, type EstadoForm } from "../../actions";
 
@@ -13,7 +13,7 @@ const DESCRICAO_DORMIDO = {
   qualquer_momento: "O bingo pode ser pedido a qualquer momento até a rodada acabar.",
 } as const;
 
-export function FormRodada({ eventId, formato }: { eventId: string; formato: Formato }) {
+export function FormRodada({ eventId, formato }: { eventId: string; formato: FormatoEntrada }) {
   const [qtd, setQtd] = useState(1);
   const [versao, setVersao] = useState(0);
   const [padroes, setPadroes] = useState<Padrao[]>(["linha"]);
@@ -24,7 +24,7 @@ export function FormRodada({ eventId, formato }: { eventId: string; formato: For
       if (atual.includes(p)) return atual.length > 1 ? atual.filter((x) => x !== p) : atual;
       if (p === "cartela_cheia") return ["cartela_cheia"];
       const sem: Padrao[] = atual.filter((x) => x !== "cartela_cheia");
-      return FORMATOS[formato].padroes.filter((x) => x === p || sem.includes(x));
+      return padroesDoFormato(formato).filter((x) => x === p || sem.includes(x));
     });
   const [estado, acao, enviando] = useActionState(async (anterior: EstadoForm, form: FormData) => {
     const r = await criarRodada(anterior, form);
@@ -50,7 +50,7 @@ export function FormRodada({ eventId, formato }: { eventId: string; formato: For
         }
       >
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-          {FORMATOS[formato].padroes.map((p) => {
+          {padroesDoFormato(formato).map((p) => {
             const marcado = padroes.includes(p);
             return (
               <label

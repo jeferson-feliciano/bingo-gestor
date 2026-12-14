@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { normalizarPadroes, numeroValido, type Formato } from "@/lib/engine";
+import { normalizarPadroes, numeroValido, validarFormato, type Formato } from "@/lib/engine";
+import { CAMPOS_FORMATO, formatoDoEvento } from "@/lib/formato-evento";
 import { exigirAdmin } from "@/lib/server/contexto";
 import { carregarSorteios } from "@/lib/server/rodada";
 import { avisarMudanca } from "@/lib/server/tempo-real";
@@ -20,27 +21,46 @@ const esquemaEvento = z.object({
   nome: z.string().trim().min(1, "Informe o nome do evento.").max(120),
   data: z.string().trim().optional(),
   formato: z.enum(["75", "90"], { message: "Escolha o formato da cartela." }),
+  numeroMaximo: z.coerce.number().int(),
 });
 
-export async function criarEvento(_: EstadoForm, form: FormData): Promise<EstadoForm> {
-  const { db, organizationId } = await exigirAdmin();
+/** Lê e valida o formato da cartela enviado pelo formulário do evento. */
+function lerEvento(form: FormData) {
   const dados = esquemaEvento.safeParse({
     nome: form.get("nome"),
     data: form.get("data") || undefined,
     formato: form.get("formato"),
+    numeroMaximo: form.get("numero_maximo") ?? 75,
   });
-  if (!dados.success) return { erro: dados.error.issues[0].message };
+  if (!dados.success) return { erro: dados.error.issues[0].message } as const;
+  const d = dados.data;
+  const formato: Formato =
+    d.formato === "90"
+      ? { layout: "90", maximo: 90, centroLivre: false }
+      : { layout: "75", maximo: d.numeroMaximo, centroLivre: marcado(form.get("centro_livre")) };
+  const erro = validarFormato(formato);
+  if (erro) return { erro } as const;
+  return {
+    valores: {
+      nome: d.nome,
+      data: d.data || null,
+      formato: formato.layout,
+      numero_maximo: formato.maximo,
+      centro_livre: formato.centroLivre,
+      cartela_digital: marcado(form.get("cartela_digital")),
+      aviso_marcacao: marcado(form.get("aviso_marcacao")),
+    },
+  } as const;
+}
+
+export async function criarEvento(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const { db, organizationId } = await exigirAdmin();
+  const lido = lerEvento(form);
+  if ("erro" in lido) return { erro: lido.erro };
 
   const { data, error } = await db
     .from("events")
-    .insert({
-      organization_id: organizationId,
-      nome: dados.data.nome,
-      data: dados.data.data || null,
-      formato: dados.data.formato,
-      cartela_digital: marcado(form.get("cartela_digital")),
-      aviso_marcacao: marcado(form.get("aviso_marcacao")),
-    })
+    .insert({ organization_id: organizationId, ...lido.valores })
     .select("id")
     .single();
   if (error) return { erro: "Não foi possível criar o evento." };
@@ -51,23 +71,10 @@ export async function criarEvento(_: EstadoForm, form: FormData): Promise<Estado
 export async function atualizarEvento(_: EstadoForm, form: FormData): Promise<EstadoForm> {
   const { db } = await exigirAdmin();
   const id = String(form.get("id"));
-  const dados = esquemaEvento.safeParse({
-    nome: form.get("nome"),
-    data: form.get("data") || undefined,
-    formato: form.get("formato"),
-  });
-  if (!dados.success) return { erro: dados.error.issues[0].message };
+  const lido = lerEvento(form);
+  if ("erro" in lido) return { erro: lido.erro };
 
-  const { error } = await db
-    .from("events")
-    .update({
-      nome: dados.data.nome,
-      data: dados.data.data || null,
-      formato: dados.data.formato,
-      cartela_digital: marcado(form.get("cartela_digital")),
-      aviso_marcacao: marcado(form.get("aviso_marcacao")),
-    })
-    .eq("id", id);
+  const { error } = await db.from("events").update(lido.valores).eq("id", id);
   if (error) {
     return {
       erro: error.message.includes("formato")
@@ -101,10 +108,10 @@ export async function criarRodada(_: EstadoForm, form: FormData): Promise<Estado
   if (!dados.success) return { erro: dados.error.issues[0].message };
   const d = dados.data;
 
-  const { data: evento } = await db.from("events").select("formato").eq("id", d.eventId).single();
+  const { data: evento } = await db.from("events").select(CAMPOS_FORMATO).eq("id", d.eventId).single();
   if (!evento) return { erro: "Evento não encontrado." };
   const padroes = normalizarPadroes(
-    evento.formato as Formato,
+    formatoDoEvento(evento),
     form.getAll("padroes").map((v) => String(v)),
   );
   if (!padroes.ok) return { erro: padroes.erro };
@@ -226,15 +233,21 @@ export async function registrarNumero(roundId: string, numero: number): Promise<
   const { db, organizationId, user } = await exigirAdmin();
   const { data: rodada } = await db
     .from("rounds")
-    .select("id, status, events(formato, tv_token)")
+    .select(`id, status, events(tv_token, ${CAMPOS_FORMATO})`)
     .eq("id", roundId)
     .single();
   if (!rodada) return { ok: false, erro: "Rodada não encontrada." };
-  const ev = rodada.events as unknown as { formato: Formato; tv_token: string };
+  const ev = rodada.events as unknown as {
+    tv_token: string;
+    formato: string;
+    numero_maximo: number;
+    centro_livre: boolean;
+  };
+  const formato = formatoDoEvento(ev);
 
   if (rodada.status !== "em_andamento") return { ok: false, erro: "A rodada não está em andamento." };
-  if (!numeroValido(ev.formato, numero)) {
-    return { ok: false, erro: `Número inválido. Use de 1 a ${ev.formato}.` };
+  if (!numeroValido(formato, numero)) {
+    return { ok: false, erro: `Número inválido. Use de 1 a ${formato.maximo}.` };
   }
 
   const sorteios = await carregarSorteios(db, roundId);

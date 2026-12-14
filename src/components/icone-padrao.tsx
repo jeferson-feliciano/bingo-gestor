@@ -1,6 +1,6 @@
-import type { Formato, Padrao } from "@/lib/engine";
+import { comoFormato, type FormatoEntrada, type Layout, type Padrao } from "@/lib/engine";
 
-function destacada(formato: Formato, padrao: Padrao, r: number, c: number) {
+function destacada(formato: Layout, padrao: Padrao, r: number, c: number) {
   switch (padrao) {
     case "linha":
       return r === (formato === "75" ? 1 : 0);
@@ -18,7 +18,8 @@ function destacada(formato: Formato, padrao: Padrao, r: number, c: number) {
 }
 
 /** Miniatura da cartela com as células dos padrões destacadas (um exemplo de cada). */
-export function IconePadrao({ formato, padroes }: { formato: Formato; padroes: readonly Padrao[] }) {
+export function IconePadrao({ formato: entrada, padroes }: { formato: FormatoEntrada; padroes: readonly Padrao[] }) {
+  const formato = comoFormato(entrada).layout;
   const linhas = formato === "75" ? 5 : 3;
   const colunas = formato === "75" ? 5 : 9;
 

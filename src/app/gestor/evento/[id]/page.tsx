@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { cx } from "@/components/ui";
-import type { Formato } from "@/lib/engine";
+import { CAMPOS_FORMATO, formatoDoEvento } from "@/lib/formato-evento";
 import { exigirMembro } from "@/lib/server/contexto";
 import { VisaoEvento, type DadosRodada } from "./visao-evento";
 
@@ -28,7 +28,7 @@ async function DetalheEvento({ params }: { params: Promise<{ id: string }> }) {
   const [{ data: evento }, { data: rodadas }, { count: qtdCartelas }] = await Promise.all([
     db
       .from("events")
-      .select("id, nome, data, formato, formato_travado, cartela_digital, aviso_marcacao, tv_token")
+      .select(`id, nome, data, ${CAMPOS_FORMATO}, formato_travado, cartela_digital, aviso_marcacao, tv_token`)
       .eq("id", id)
       .maybeSingle(),
     db
@@ -44,7 +44,7 @@ async function DetalheEvento({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <VisaoEvento
-      evento={{ ...evento, formato: evento.formato as Formato }}
+      evento={{ ...evento, formato: formatoDoEvento(evento) }}
       rodadas={(rodadas ?? []).map(({ prizes, ...r }) => ({ ...r, premios: prizes }) as DadosRodada)}
       qtdCartelas={qtdCartelas ?? 0}
       admin={papel === "admin"}

@@ -3,7 +3,20 @@
  * O motor é puro: não acessa banco, rede nem relógio.
  */
 
-export type Formato = "75" | "90";
+/** Disposição da cartela: "75" = 5 colunas B-I-N-G-O; "90" = 3 linhas × 9 colunas. */
+export type Layout = "75" | "90";
+
+/** Formato completo da cartela usada no evento. */
+export interface Formato {
+  layout: Layout;
+  /** Último número do bingo (ex.: 60, 75). No layout 90 é sempre 90. */
+  maximo: number;
+  /** Centro da cartela livre (só no layout de 5 colunas). */
+  centroLivre: boolean;
+}
+
+/** Aceita o formato completo ou só o layout (usa os padrões: 1–75 com centro livre, ou 1–90). */
+export type FormatoEntrada = Formato | Layout;
 
 /** null = célula livre (centro do 75) ou vazia (cartela 90). */
 export type Celula = number | null;
@@ -33,7 +46,7 @@ export type ModoDormido = "ate_proximo_numero" | "qualquer_momento";
 export type ModoEmpate = "volta_ao_jogo" | "leva_proximo";
 
 export interface ConfigRodada {
-  formato: Formato;
+  formato: FormatoEntrada;
   /** Um ou mais tipos de jogo; vale o que fechar primeiro. */
   padroes: Padrao[];
   qtdPremios: number;

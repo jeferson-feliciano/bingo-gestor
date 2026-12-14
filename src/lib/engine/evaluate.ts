@@ -1,6 +1,6 @@
 import { numerosDaGrade } from "./formats";
 import { instanciasDe } from "./patterns";
-import type { Cartela, Fechamento, Formato, Grade, Instancia, Padrao } from "./types";
+import type { Cartela, Fechamento, FormatoEntrada, Grade, Instancia, Padrao } from "./types";
 
 /** Números (não nulos) que compõem uma instância nesta cartela. */
 export function numerosDaInstancia(grade: Grade, instancia: Instancia): number[] {
@@ -46,7 +46,7 @@ export function fechamentoDaInstancia(
 /** Todas as instâncias completadas, de todas as cartelas, com o sorteio que as fechou. */
 export function detectarFechamentos(
   cartelas: readonly Cartela[],
-  formato: Formato,
+  formato: FormatoEntrada,
   padroes: readonly Padrao[],
   sorteios: readonly number[],
 ): Fechamento[] {
@@ -76,7 +76,7 @@ export interface LinhaRanking {
 /** Ranking "quem está perto de ganhar" para os padrões da rodada. */
 export function ranking(
   cartelas: readonly Cartela[],
-  formato: Formato,
+  formato: FormatoEntrada,
   padroes: readonly Padrao[],
   sorteios: readonly number[],
 ): LinhaRanking[] {

@@ -58,6 +58,14 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 - Banco: `rounds.padroes` (lista) no lugar de `rounds.padrao` (migration `20261214010000_varios_padroes.sql`)
 - 55 testes
 
+## ✅ Formato da cartela configurável
+- Cartela de 5 colunas B-I-N-G-O com **último número livre** (25 a 99, múltiplo de 5; atalhos 1 a 60 e 1 a 75)
+- Faixas divididas igualmente por coluna (1 a 60: B 1–12, I 13–24, N 25–36, G 37–48, O 49–60)
+- **Centro livre opcional**
+- Layout, último número e centro travam juntos na 1ª cartela; o banco recusa número acima do último
+- Painel, cores, teclado e TV se ajustam ao formato (ex.: 12 números por letra no 1 a 60)
+- Migration `20261214020000_formato_configuravel.sql`; 62 testes
+
 ## ⏭️ Próximas
 5. Cadastro de cartelas por foto
 6. Gestão do jogo (ranking, alertas, conferência, prêmios, empate)

@@ -6,7 +6,7 @@ import { IndicadorConexao } from "@/components/indicador-conexao";
 import { PainelNumeros } from "@/components/painel-numeros";
 import { cx } from "@/components/ui";
 import { corDoNumero } from "@/lib/cores";
-import { letraDoNumero, numeroValido, type Formato } from "@/lib/engine";
+import { comoFormato, letraDoNumero, numeroValido, type Formato } from "@/lib/engine";
 import { useCanalEvento } from "@/lib/realtime/use-canal-evento";
 import { desfazerUltimo, obterSorteios, registrarNumero, type ResultadoSorteio } from "../../../../actions";
 
@@ -49,7 +49,7 @@ export function PainelSorteio({ roundId, tvToken, formato, emAndamento, sorteios
   const lancar = useCallback(() => {
     if (!digitado) return;
     if (!numeroValido(formato, n)) {
-      setAviso(`Use um número de 1 a ${formato}.`);
+      setAviso(`Use um número de 1 a ${formato.maximo}.`);
       return;
     }
     if (sorteios.includes(n)) {
@@ -141,7 +141,9 @@ export function PainelSorteio({ roundId, tvToken, formato, emAndamento, sorteios
             >
               {digitado ? (
                 <>
-                  {formato === "75" && valido && <span className="text-3xl opacity-80">{letraDoNumero(n)}</span>}
+                  {comoFormato(formato).layout === "75" && valido && (
+                    <span className="text-3xl opacity-80">{letraDoNumero(formato, n)}</span>
+                  )}
                   {digitado}
                 </>
               ) : (

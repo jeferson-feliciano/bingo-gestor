@@ -1,6 +1,6 @@
 import { IconePadrao } from "@/components/icone-padrao";
 import { cx } from "@/components/ui";
-import { rotuloPadroes, type Formato, type Padrao } from "@/lib/engine";
+import { nomeFormato, rotuloPadroes, type Formato, type Padrao } from "@/lib/engine";
 import { formatarData, ROTULO_DORMIDO, ROTULO_EMPATE, ROTULO_STATUS_RODADA } from "@/lib/rotulos";
 import { FormEvento } from "../form-evento";
 import { AcoesRodada } from "./acoes-rodada";
@@ -60,7 +60,7 @@ export function VisaoEvento({
         <div>
           <h1 className={cx.titulo}>{evento.nome}</h1>
           <div className="mt-2 flex flex-wrap gap-2 text-sm font-medium">
-            <span className="rounded-full bg-papel px-3 py-1 ring-1 ring-traco">Bingo {evento.formato}</span>
+            <span className="rounded-full bg-papel px-3 py-1 ring-1 ring-traco">{nomeFormato(evento.formato)}</span>
             {evento.data && (
               <span className="rounded-full bg-papel px-3 py-1 ring-1 ring-traco">{formatarData(evento.data)}</span>
             )}

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { IconeFormato } from "@/components/icone-formato";
 import { cx } from "@/components/ui";
-import type { Formato } from "@/lib/engine";
+import { nomeFormato } from "@/lib/engine";
+import { CAMPOS_FORMATO, formatoDoEvento } from "@/lib/formato-evento";
 import { exigirMembro } from "@/lib/server/contexto";
 import { formatarData } from "@/lib/rotulos";
 
@@ -26,7 +27,7 @@ async function ListaEventos() {
   const { db, user, papel } = await exigirMembro();
   const { data: eventos } = await db
     .from("events")
-    .select("id, nome, data, formato, status")
+    .select(`id, nome, data, status, ${CAMPOS_FORMATO}`)
     .order("created_at", { ascending: false });
   const admin = papel === "admin";
 
@@ -72,12 +73,12 @@ async function ListaEventos() {
                   className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-nevoa/60"
                 >
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-campo bg-nevoa">
-                    <IconeFormato formato={e.formato as Formato} />
+                    <IconeFormato formato={formatoDoEvento(e)} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-lg font-bold">{e.nome}</span>
                     <span className="block text-sm text-apagado">
-                      Bingo {e.formato}
+                      {nomeFormato(formatoDoEvento(e))}
                       {e.data && <span className="ml-3">{formatarData(e.data)}</span>}
                     </span>
                   </span>

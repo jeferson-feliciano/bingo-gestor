@@ -1,5 +1,5 @@
-import { faixaDaColuna, FORMATOS } from "./formats";
-import type { Formato, Grade } from "./types";
+import { comoFormato, faixaDaColuna, LAYOUTS } from "./formats";
+import type { FormatoEntrada, Grade } from "./types";
 
 /** Gerador pseudoaleatório determinístico (mulberry32), para seeds e testes. */
 export function rngComSemente(semente: number): () => number {
@@ -27,18 +27,19 @@ function faixa(min: number, max: number): number[] {
 }
 
 /** Gera uma cartela válida (para dados de demonstração e testes). */
-export function gerarCartela(formato: Formato, rng: () => number = Math.random): Grade {
-  if (formato === "75") {
+export function gerarCartela(entrada: FormatoEntrada, rng: () => number = Math.random): Grade {
+  const f = comoFormato(entrada);
+  if (f.layout === "75") {
     const colunas = [0, 1, 2, 3, 4].map((c) =>
-      sortear(faixa(...faixaDaColuna("75", c)), 5, rng).sort((a, b) => a - b),
+      sortear(faixa(...faixaDaColuna(f, c)), 5, rng).sort((a, b) => a - b),
     );
     return [0, 1, 2, 3, 4].map((r) =>
-      [0, 1, 2, 3, 4].map((c) => (r === 2 && c === 2 ? null : colunas[c][r])),
+      [0, 1, 2, 3, 4].map((c) => (f.centroLivre && r === 2 && c === 2 ? null : colunas[c][r])),
     );
   }
 
   // 90: 15 números, 5 por linha, cada coluna com 1 a 3 números, ordenados na coluna.
-  const { linhas, colunas } = FORMATOS["90"];
+  const { linhas, colunas } = LAYOUTS["90"];
   for (;;) {
     const mascara = Array.from({ length: linhas }, () =>
       new Set(sortear(faixa(0, colunas - 1), 5, rng)),

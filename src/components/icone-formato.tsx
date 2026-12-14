@@ -1,7 +1,8 @@
-import type { Formato } from "@/lib/engine";
+import { comoFormato, type FormatoEntrada } from "@/lib/engine";
 
 /** Miniatura da cartela: grade 5×5 (centro livre) ou 3×9 (com vazios). */
-export function IconeFormato({ formato, ativo = true }: { formato: Formato; ativo?: boolean }) {
+export function IconeFormato({ formato: entrada, ativo = true }: { formato: FormatoEntrada; ativo?: boolean }) {
+  const { layout: formato, centroLivre } = comoFormato(entrada);
   const linhas = formato === "75" ? 5 : 3;
   const colunas = formato === "75" ? 5 : 9;
   // Padrão fixo de células vazias para o 90 (5 números por linha).
@@ -19,7 +20,7 @@ export function IconeFormato({ formato, ativo = true }: { formato: Formato; ativ
       {Array.from({ length: linhas * colunas }, (_, k) => {
         const r = Math.floor(k / colunas);
         const c = k % colunas;
-        const livre = formato === "75" ? r === 2 && c === 2 : vazio90[r].includes(c);
+        const livre = formato === "75" ? centroLivre && r === 2 && c === 2 : vazio90[r].includes(c);
         return (
           <span
             key={k}

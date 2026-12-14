@@ -30,7 +30,7 @@ export function VisualTV({ estado, conexao }: { estado: EstadoPublico; conexao: 
   const { evento, rodada, sorteios } = estado;
   const ultimo = sorteios.at(-1);
   const anteriores = sorteios.slice(-6, -1).reverse();
-  const tem75 = evento.formato === "75";
+  const tem75 = evento.formato.layout === "75";
   const [telaCheia, setTelaCheia] = useState(false);
 
   useEffect(() => {
@@ -83,7 +83,7 @@ export function VisualTV({ estado, conexao }: { estado: EstadoPublico; conexao: 
                   boxShadow: `inset 0 -1.6vw 0 rgba(0,0,0,0.15), 0 0 8vw ${corDoNumero(evento.formato, ultimo)}55`,
                 }}
               >
-                {tem75 && <span className="text-[5vw] font-black leading-none opacity-85">{letraDoNumero(ultimo)}</span>}
+                {tem75 && <span className="text-[5vw] font-black leading-none opacity-85">{letraDoNumero(evento.formato, ultimo)}</span>}
                 <span className="text-[13vw] font-black leading-[0.9] tabular-nums">{ultimo}</span>
               </div>
             ) : (
@@ -99,7 +99,7 @@ export function VisualTV({ estado, conexao }: { estado: EstadoPublico; conexao: 
                     className="flex aspect-square w-[5.2vw] flex-col items-center justify-center rounded-full font-black tabular-nums text-white"
                     style={{ opacity: 1 - i * 0.15, backgroundColor: corDoNumero(evento.formato, n) }}
                   >
-                    {tem75 && <span className="text-[1vw] leading-none opacity-85">{letraDoNumero(n)}</span>}
+                    {tem75 && <span className="text-[1vw] leading-none opacity-85">{letraDoNumero(evento.formato, n)}</span>}
                     <span className="text-[2.1vw] leading-none">{n}</span>
                   </span>
                 ))}

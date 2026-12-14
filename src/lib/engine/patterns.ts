@@ -1,28 +1,29 @@
-import { FORMATOS, LETRAS_BINGO, padraoDisponivel } from "./formats";
-import type { Formato, Instancia, Padrao, Posicao } from "./types";
+import { comoFormato, LAYOUTS, LETRAS_BINGO, padraoDisponivel } from "./formats";
+import type { FormatoEntrada, Instancia, Layout, Padrao, Posicao } from "./types";
 
 function intervalo(n: number): number[] {
   return Array.from({ length: n }, (_, i) => i);
 }
 
-function todas(formato: Formato): Posicao[] {
-  const { linhas, colunas } = FORMATOS[formato];
+function todas(layout: Layout): Posicao[] {
+  const { linhas, colunas } = LAYOUTS[layout];
   return intervalo(linhas).flatMap((r) => intervalo(colunas).map((c) => [r, c] as const));
 }
 
-function linhaInteira(formato: Formato, r: number): Posicao[] {
-  return intervalo(FORMATOS[formato].colunas).map((c) => [r, c] as const);
+function linhaInteira(layout: Layout, r: number): Posicao[] {
+  return intervalo(LAYOUTS[layout].colunas).map((c) => [r, c] as const);
 }
 
 /**
  * Lista as instâncias de um padrão. As posições incluem células livres/vazias;
  * na avaliação elas contam sempre como satisfeitas.
  */
-export function instancias(formato: Formato, padrao: Padrao): Instancia[] {
-  if (!padraoDisponivel(formato, padrao)) {
-    throw new Error(`Padrão "${padrao}" não existe no formato ${formato}.`);
+export function instancias(entrada: FormatoEntrada, padrao: Padrao): Instancia[] {
+  if (!padraoDisponivel(entrada, padrao)) {
+    throw new Error(`Padrão "${padrao}" não existe neste formato de cartela.`);
   }
-  const { linhas, colunas } = FORMATOS[formato];
+  const formato = comoFormato(entrada).layout;
+  const { linhas, colunas } = LAYOUTS[formato];
 
   switch (padrao) {
     case "linha":
@@ -80,12 +81,12 @@ export function instancias(formato: Formato, padrao: Padrao): Instancia[] {
   }
 }
 
-export function instanciaPorId(formato: Formato, padrao: Padrao, id: string): Instancia | undefined {
+export function instanciaPorId(formato: FormatoEntrada, padrao: Padrao, id: string): Instancia | undefined {
   return instancias(formato, padrao).find((i) => i.id === id);
 }
 
 /** Instâncias de vários padrões juntos (linha OU coluna OU diagonal…), sem repetir. */
-export function instanciasDe(formato: Formato, padroes: readonly Padrao[]): Instancia[] {
+export function instanciasDe(formato: FormatoEntrada, padroes: readonly Padrao[]): Instancia[] {
   const vistos = new Set<string>();
   const out: Instancia[] = [];
   for (const p of padroes) {
@@ -105,8 +106,8 @@ export type ResultadoPadroes = { ok: true; padroes: Padrao[] } | { ok: false; er
  * Valida e ordena os padrões escolhidos para uma rodada.
  * "Cartela cheia" não combina com outros: qualquer outro padrão sempre fecharia antes.
  */
-export function normalizarPadroes(formato: Formato, escolhidos: readonly string[]): ResultadoPadroes {
-  const disponiveis = FORMATOS[formato].padroes;
+export function normalizarPadroes(formato: FormatoEntrada, escolhidos: readonly string[]): ResultadoPadroes {
+  const disponiveis = LAYOUTS[comoFormato(formato).layout].padroes;
   const unicos = [...new Set(escolhidos)];
   if (unicos.length === 0) return { ok: false, erro: "Escolha pelo menos um tipo de jogo." };
   const invalido = unicos.find((p) => !disponiveis.includes(p as Padrao));

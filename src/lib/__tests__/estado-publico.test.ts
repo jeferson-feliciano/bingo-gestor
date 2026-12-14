@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { montarEstadoPublico } from "../estado-publico";
 
-const evento = { nome: "Teste", formato: "75" as const };
+const evento = { nome: "Teste", formato: { layout: "75" as const, maximo: 75, centroLivre: true } };
 const rodada = {
   id: "r1", ordem: 1, padroes: ["linha" as const], status: "em_andamento" as const,
   qtd_premios: 3, modo_dormido: "ate_proximo_numero" as const,

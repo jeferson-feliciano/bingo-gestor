@@ -1,11 +1,13 @@
-import { LETRAS_BINGO, type Formato } from "@/lib/engine";
+import { comoFormato, LETRAS_BINGO, type FormatoEntrada } from "@/lib/engine";
 import { corDoNumero, HEX_LETRA, type Letra } from "@/lib/cores";
 
-function linhasDoPainel(formato: Formato): { letra?: Letra; numeros: number[] }[] {
-  if (formato === "75") {
+function linhasDoPainel(entrada: FormatoEntrada): { letra?: Letra; numeros: number[] }[] {
+  const f = comoFormato(entrada);
+  if (f.layout === "75") {
+    const t = f.maximo / 5;
     return LETRAS_BINGO.map((letra, i) => ({
       letra: letra.toLowerCase() as Letra,
-      numeros: Array.from({ length: 15 }, (_, j) => i * 15 + j + 1),
+      numeros: Array.from({ length: t }, (_, j) => i * t + j + 1),
     }));
   }
   return Array.from({ length: 9 }, (_, i) => ({
@@ -14,7 +16,7 @@ function linhasDoPainel(formato: Formato): { letra?: Letra; numeros: number[] }[
 }
 
 interface Props {
-  formato: Formato;
+  formato: FormatoEntrada;
   sorteios: readonly number[];
   /** "tv" = fundo escuro e números grandes; "compacto" = painel do gestor. */
   variante?: "tv" | "compacto";
