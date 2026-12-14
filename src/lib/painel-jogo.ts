@@ -22,6 +22,8 @@ export interface AlertaPainel extends MetaCartela {
 export interface PremioPainel {
   posicao: number;
   descricao: string | null;
+  /** Faz parte da última premiação feita (pode ser desfeito). */
+  desfazivel: boolean;
   ganhador: (MetaCartela & { rotulo: string; numero: number | null }) | null;
 }
 

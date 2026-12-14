@@ -13,7 +13,7 @@ import type {
   PainelJogo,
   ResultadoAcaoJogo,
 } from "@/lib/painel-jogo";
-import { confirmarGanhador, conferirCartela, resolverEmpate } from "../../../../jogo-actions";
+import { confirmarGanhador, conferirCartela, desfazerPremiacao, resolverEmpate } from "../../../../jogo-actions";
 
 interface Props {
   roundId: string;
@@ -371,36 +371,96 @@ function ModalEmpate({
   );
 }
 
-/** Lista de prêmios da rodada, com quem já ganhou. */
-export function PremiosRodada({ painel, formato }: { painel: PainelJogo; formato: Formato }) {
+/** Lista de prêmios da rodada, com quem já ganhou e a opção de desfazer a última premiação. */
+export function PremiosRodada({ roundId, painel, formato, onPainel }: Props) {
+  const acoes = useAcoesJogo(roundId, onPainel);
+  const [confirmando, setConfirmando] = useState(false);
+  const lote = painel.premios.filter((p) => p.desfazivel && p.ganhador);
+
+  const desfazer = () =>
+    acoes.iniciar(async () => {
+      try {
+        acoes.tratar(await desfazerPremiacao(roundId));
+      } catch {
+        acoes.setAviso({ tipo: "erro", texto: "Sem conexão com o servidor. Tente de novo." });
+      }
+      setConfirmando(false);
+    });
+
   return (
-    <ol className="flex flex-col gap-2">
-      {painel.premios.map((p) => {
-        const vez = p.posicao === painel.proximaPosicao && painel.status === "em_andamento";
-        return (
-          <li
-            key={p.posicao}
-            className={`flex items-center gap-3 rounded-campo px-3 py-2.5 ${
-              p.ganhador ? "bg-letra-n/8" : vez ? "bg-nevoa ring-1 ring-tinta/20" : "bg-nevoa/60"
-            }`}
-          >
-            <span className="numeros w-9 shrink-0 text-lg font-extrabold text-apagado">{p.posicao}º</span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{p.descricao ?? `${p.posicao}º prêmio`}</p>
-              {p.ganhador ? (
-                <p className="truncate text-sm text-letra-n">
-                  {p.ganhador.nome}, {p.ganhador.rotulo.toLowerCase()}
-                  {p.ganhador.numero ? ` com o ${p.ganhador.numero}` : ""}
-                </p>
-              ) : (
-                <p className="text-sm text-apagado">{vez ? "Valendo agora" : "Aguardando"}</p>
+    <div className="flex flex-col gap-3">
+      {acoes.aviso && <p className={acoes.aviso.tipo === "ok" ? cx.sucesso : cx.erro}>{acoes.aviso.texto}</p>}
+      <ol className="flex flex-col gap-2">
+        {painel.premios.map((p) => {
+          const vez = p.posicao === painel.proximaPosicao && painel.status === "em_andamento";
+          return (
+            <li
+              key={p.posicao}
+              className={`flex items-center gap-3 rounded-campo px-3 py-2.5 ${
+                p.ganhador ? "bg-letra-n/8" : vez ? "bg-nevoa ring-1 ring-tinta/20" : "bg-nevoa/60"
+              }`}
+            >
+              <span className="numeros w-9 shrink-0 text-lg font-extrabold text-apagado">{p.posicao}º</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold">{p.descricao ?? `${p.posicao}º prêmio`}</p>
+                {p.ganhador ? (
+                  <p className="truncate text-sm text-letra-n">
+                    {p.ganhador.nome}, {p.ganhador.rotulo.toLowerCase()}
+                    {p.ganhador.numero ? ` com o ${p.ganhador.numero}` : ""}
+                  </p>
+                ) : (
+                  <p className="text-sm text-apagado">{vez ? "Valendo agora" : "Aguardando"}</p>
+                )}
+              </div>
+              {p.ganhador?.numero && <Bola formato={formato} numero={p.ganhador.numero} tamanho={34} />}
+              {p.desfazivel && p.ganhador && p.posicao === lote[0]?.posicao && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmando(true)}
+                  className="min-h-10 shrink-0 rounded-campo px-2.5 text-sm font-semibold text-letra-i hover:bg-letra-i/10"
+                >
+                  Desfazer
+                </button>
               )}
-            </div>
-            {p.ganhador?.numero && <Bola formato={formato} numero={p.ganhador.numero} tamanho={34} />}
-          </li>
-        );
-      })}
-    </ol>
+            </li>
+          );
+        })}
+      </ol>
+
+      {confirmando && lote.length > 0 && (
+        <Modal titulo="Desfazer premiação">
+          <p className="text-2xl font-extrabold tracking-tight">Desfazer a premiação?</p>
+          <ul className="mt-3 flex flex-col gap-1">
+            {lote.map((p) => (
+              <li key={p.posicao}>
+                <span className="font-bold">{p.posicao}º prêmio</span>
+                {p.descricao && <span className="text-apagado"> ({p.descricao})</span>}
+                <span>: {p.ganhador!.nome}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-apagado">
+            {lote.length > 1 ? "Os prêmios voltam" : "O prêmio volta"} a valer e a cartela volta ao jogo
+            {lote.length > 1 ? ". O desempate também é desfeito." : "."}
+            {painel.status === "encerrada" ? " A rodada será reaberta se tiver encerrado com este prêmio." : ""} A
+            correção fica registrada no histórico.
+          </p>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => setConfirmando(false)} className={cx.botaoSecundario}>
+              Manter
+            </button>
+            <button
+              type="button"
+              onClick={desfazer}
+              disabled={acoes.pendente}
+              className="min-h-12 rounded-campo bg-letra-i font-bold text-white disabled:opacity-40"
+            >
+              {acoes.pendente ? "Desfazendo…" : "Desfazer"}
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
   );
 }
 

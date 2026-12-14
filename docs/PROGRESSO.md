@@ -113,8 +113,15 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
   ganhadores com cartela, série, padrão, número que fechou e horário, além de desempates, exceções e a ordem dos números
 - **Imprimir** (layout próprio para papel) e **Baixar planilha** (CSV com `;`, abre direto no Excel)
 
+## ✅ Desfazer premiação
+- Botão "Desfazer" na última premiação da lista de prêmios, com confirmação
+- Desfaz o lote inteiro: um ganhador sozinho, ou todos os prêmios de um mesmo desempate. Os perdedores do
+  desempate voltam ao jogo
+- Reabre a rodada se ela tinha encerrado com esse prêmio. Recusa se outra rodada já estiver em andamento
+- Pedido feito pelo celular volta a "pendente"; registro `desfazer_premiacao` no histórico
+- Tudo o que uma confirmação grava usa o mesmo horário, e é por ele que o "desfazer" encontra o lote
+
 ## ⏭️ Ideias para depois
 - Testes de ponta a ponta (Playwright) contra um Supabase de teste
-- Desfazer uma premiação feita por engano
 - Mostrar o empate também na TV
 - Plataforma para vários organizadores (a estrutura já está pronta)

@@ -14,6 +14,7 @@ import {
   type RefInstancia,
 } from "@/lib/engine";
 import type { CartelaConferida, PainelJogo, ResultadoAcaoJogo } from "@/lib/painel-jogo";
+import { encerradaPeloLote, loteMaisRecente } from "@/lib/premiacao";
 import { exigirAdmin } from "@/lib/server/contexto";
 import { carregarJogo, meta, montarPainel, rotuloInstancia, type Jogo } from "@/lib/server/jogo";
 import { avisarMudanca } from "@/lib/server/tempo-real";
@@ -37,10 +38,11 @@ async function premiar(
   consumidas: RefInstancia[],
   origem: "alerta" | "gestor",
   validadoExcecao: boolean,
+  /** Mesmo horário em tudo o que esta confirmação grava (o "desfazer" usa isso). */
+  agora: string,
 ): Promise<string | null> {
   const { db, organizationId, user } = ctx;
   const livres = jogo.premios.filter((p) => !p.winner_card_id).map((p) => p.posicao);
-  const agora = new Date().toISOString();
 
   for (let i = 0; i < premiacoes.length; i++) {
     const p = premiacoes[i];
@@ -66,6 +68,7 @@ async function premiar(
         round_id: jogo.rodada.id,
         card_id: c.cartelaId,
         instancia: c.instanciaId,
+        created_at: agora,
       })),
     );
   }
@@ -89,6 +92,7 @@ async function premiar(
       origem,
       status: "confirmada",
       validado_excecao: validadoExcecao,
+      created_at: agora,
     })),
   );
 
@@ -168,6 +172,7 @@ export async function confirmarGanhador(
     [],
     opcoes.origem ?? "alerta",
     Boolean(opcoes.validarDormido),
+    new Date().toISOString(),
   );
   const atualizado = (await carregarJogo(ctx.db, roundId))!;
   if (erro) return { ok: false, erro, painel: montarPainel(atualizado) };
@@ -213,8 +218,10 @@ export async function resolverEmpate(
   const resultado = aplicarDesempate(jogo.estado.config, premiosRestantes(jogo.estado), ordem.ordem, instanciaPorCartela);
   const premiacoes = resultado.premiacoes.map((p) => ({ ...p, fechadoNoSorteio: grupo.get(p.cartelaId)!.fechadoNoSorteio }));
 
-  const erro = await premiar(ctx, jogo, premiacoes, resultado.consumidas, "alerta", false);
+  const agora = new Date().toISOString();
+  const erro = await premiar(ctx, jogo, premiacoes, resultado.consumidas, "alerta", false, agora);
   await ctx.db.from("tiebreaks").insert({
+    created_at: agora,
     organization_id: ctx.organizationId,
     round_id: roundId,
     posicao_premio: jogo.estado.premiacoes.length + 1,
@@ -264,4 +271,105 @@ export async function conferirCartela(roundId: string, termo: string): Promise<C
       faltam: r.faltam ?? null,
     };
   });
+}
+
+/**
+ * Desfaz a premiação mais recente (um ganhador, ou todos os prêmios de um mesmo desempate):
+ * limpa os ganhadores, devolve ao jogo quem perdeu o desempate, reabre a rodada se ela
+ * tinha encerrado sozinha e registra tudo no histórico.
+ */
+export async function desfazerPremiacao(roundId: string): Promise<ResultadoAcaoJogo> {
+  const ctx = await exigirAdmin();
+  const { db, organizationId, user } = ctx;
+  const jogo = await carregarJogo(db, roundId);
+  if (!jogo) return { ok: false, erro: "Rodada não encontrada." };
+
+  const lote = loteMaisRecente(jogo.premios);
+  if (!lote.length) return { ok: false, erro: "Nenhum prêmio para desfazer.", painel: montarPainel(jogo) };
+  const desde = lote[0].awarded_at!;
+  const cartelas = lote.map((p) => p.winner_card_id!);
+  const nomes = cartelas.map((id) => nomeDe(jogo, id));
+
+  // A rodada precisaria reabrir; não pode haver outra em andamento no evento.
+  if (jogo.rodada.status === "encerrada" && encerradaPeloLote(jogo.rodada.endedAt, desde)) {
+    const { data: outra } = await db
+      .from("rounds")
+      .select("ordem")
+      .eq("event_id", jogo.rodada.eventId)
+      .eq("status", "em_andamento")
+      .neq("id", roundId)
+      .maybeSingle();
+    if (outra) {
+      return {
+        ok: false,
+        erro: `Para desfazer, esta rodada precisa reabrir. Encerre antes a rodada ${outra.ordem}, que está em andamento.`,
+        painel: montarPainel(jogo),
+      };
+    }
+  }
+
+  // 1. Limpa os ganhadores do lote (só se ninguém mexeu nesse meio tempo).
+  const { data: limpos, error } = await db
+    .from("prizes")
+    .update({ winner_card_id: null, instancia: null, fechado_no_sorteio: null, awarded_at: null })
+    .eq("round_id", roundId)
+    .in(
+      "posicao",
+      lote.map((p) => p.posicao),
+    )
+    .eq("awarded_at", desde)
+    .select("posicao");
+  if (error || limpos?.length !== lote.length) {
+    return { ok: false, erro: "A premiação mudou em outro aparelho. Confira o painel.", painel: montarPainel(jogo) };
+  }
+
+  // 2. Desfaz o que a mesma confirmação gravou depois: perdedores de desempate e o registro do desempate.
+  await db.from("consumed_instances").delete().eq("round_id", roundId).gte("created_at", desde);
+  await db.from("tiebreaks").delete().eq("round_id", roundId).gte("created_at", desde);
+
+  // 3. Pedidos: os feitos pelo celular voltam a "pendente"; os demais registros dessa confirmação ficam como rejeitados.
+  await db
+    .from("claims")
+    .update({ status: "pendente" })
+    .eq("round_id", roundId)
+    .eq("origem", "botao")
+    .eq("status", "confirmada")
+    .in("card_id", cartelas);
+  await db
+    .from("claims")
+    .update({ status: "rejeitada" })
+    .eq("round_id", roundId)
+    .eq("status", "confirmada")
+    .neq("origem", "botao")
+    .in("card_id", cartelas)
+    .gte("created_at", desde);
+
+  // 4. Reabre a rodada se ela encerrou sozinha com esse prêmio.
+  const reaberta = jogo.rodada.status === "encerrada" && encerradaPeloLote(jogo.rodada.endedAt, desde);
+  if (reaberta) {
+    await db.from("rounds").update({ status: "em_andamento", ended_at: null }).eq("id", roundId);
+  }
+
+  await db.from("audit_log").insert({
+    organization_id: organizationId,
+    actor: user.id,
+    acao: "desfazer_premiacao",
+    payload: {
+      round_id: roundId,
+      premios: lote.map((p) => ({ posicao: p.posicao, card_id: p.winner_card_id, instancia: p.instancia })),
+      rodada_reaberta: reaberta,
+    },
+  });
+
+  await avisarMudanca(jogo.evento.tvToken);
+  revalidatePath(`/gestor/evento/${jogo.rodada.eventId}`);
+  const atualizado = (await carregarJogo(db, roundId))!;
+  const posicoes = lote.map((p) => `${p.posicao}º`).join(" e ");
+  return {
+    ok: true,
+    mensagem: `Premiação desfeita: ${posicoes} prêmio de ${nomes.join(" e ")} voltou a valer.${
+      reaberta ? " A rodada foi reaberta." : ""
+    }`,
+    painel: montarPainel(atualizado),
+  };
 }

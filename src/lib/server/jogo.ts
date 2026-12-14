@@ -18,6 +18,7 @@ import {
 } from "@/lib/engine";
 import { formatoDoEvento } from "@/lib/formato-evento";
 import type { MetaCartela, PainelJogo } from "@/lib/painel-jogo";
+import { loteMaisRecente } from "@/lib/premiacao";
 import { carregarSorteios } from "./rodada";
 
 export interface CartelaJogo extends Cartela, MetaCartela {}
@@ -28,6 +29,7 @@ export interface Jogo {
     eventId: string;
     status: "rascunho" | "em_andamento" | "encerrada";
     qtdPremios: number;
+    endedAt: string | null;
   };
   evento: { id: string; tvToken: string };
   formato: Formato;
@@ -41,6 +43,7 @@ export interface Jogo {
     winner_card_id: string | null;
     instancia: string | null;
     fechado_no_sorteio: number | null;
+    awarded_at: string | null;
   }[];
 }
 
@@ -49,7 +52,7 @@ export async function carregarJogo(db: SupabaseClient, roundId: string): Promise
   const { data: r } = await db
     .from("rounds")
     .select(
-      "id, event_id, status, padroes, qtd_premios, repetir_ganhador, modo_dormido, modo_empate, events(id, tv_token, formato, numero_maximo, centro_livre)",
+      "id, event_id, status, ended_at, padroes, qtd_premios, repetir_ganhador, modo_dormido, modo_empate, events(id, tv_token, formato, numero_maximo, centro_livre)",
     )
     .eq("id", roundId)
     .maybeSingle();
@@ -67,7 +70,7 @@ export async function carregarJogo(db: SupabaseClient, roundId: string): Promise
     carregarSorteios(db, roundId),
     db
       .from("prizes")
-      .select("posicao, descricao, winner_card_id, instancia, fechado_no_sorteio")
+      .select("posicao, descricao, winner_card_id, instancia, fechado_no_sorteio, awarded_at")
       .eq("round_id", roundId)
       .order("posicao"),
     db.from("consumed_instances").select("card_id, instancia").eq("round_id", roundId),
@@ -81,7 +84,7 @@ export async function carregarJogo(db: SupabaseClient, roundId: string): Promise
     .map((p) => ({ cartelaId: p.winner_card_id!, instanciaId: p.instancia! }));
 
   return {
-    rodada: { id: r.id, eventId: r.event_id, status: r.status, qtdPremios: r.qtd_premios },
+    rodada: { id: r.id, eventId: r.event_id, status: r.status, qtdPremios: r.qtd_premios, endedAt: r.ended_at },
     evento: { id: ev.id, tvToken: ev.tv_token },
     formato,
     estado: {
@@ -139,6 +142,7 @@ export function montarPainel(jogo: Jogo): PainelJogo {
       : [];
 
   const ganhadoras = new Set(estado.premiacoes.map((p) => p.cartelaId));
+  const desfaziveis = new Set(loteMaisRecente(jogo.premios).map((p) => p.posicao));
   const linhas = cartelas.length ? ranking(cartelas, formato, estado.config.padroes, estado.sorteios) : [];
 
   return {
@@ -150,6 +154,7 @@ export function montarPainel(jogo: Jogo): PainelJogo {
       return {
         posicao: p.posicao,
         descricao: p.descricao,
+        desfazivel: desfaziveis.has(p.posicao),
         ganhador: c
           ? {
               ...meta(c),

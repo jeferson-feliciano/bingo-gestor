@@ -217,7 +217,7 @@ export function PainelSorteio({ roundId, tvToken, formato, painelInicial }: Prop
         <div className="flex flex-col gap-5">
           <div className={`${cx.painel} p-4 sm:p-5`}>
             <h2 className="mb-3 font-bold">Prêmios</h2>
-            <PremiosRodada painel={painel} formato={formato} />
+            <PremiosRodada roundId={roundId} painel={painel} formato={formato} onPainel={setPainel} />
           </div>
           <div className={`${cx.painel} p-4 sm:p-5`}>
             <AbasJogo roundId={roundId} formato={formato} painel={painel} onPainel={setPainel} />
