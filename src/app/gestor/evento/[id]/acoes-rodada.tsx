@@ -25,8 +25,8 @@ export function AcoesRodada({ eventId, roundId, status }: Props) {
   };
 
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex flex-wrap justify-end gap-2">
+    <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+      <div className="flex flex-wrap gap-2 sm:justify-end">
         {status === "rascunho" && (
           <>
             <button
@@ -37,7 +37,7 @@ export function AcoesRodada({ eventId, roundId, status }: Props) {
               Excluir
             </button>
             <button disabled={pendente} onClick={() => executar(iniciarRodada)} className={cx.botao}>
-              {pendente ? "Iniciando..." : "Iniciar rodada"}
+              {pendente ? "Iniciando…" : "Iniciar rodada"}
             </button>
           </>
         )}
@@ -55,8 +55,11 @@ export function AcoesRodada({ eventId, roundId, status }: Props) {
             >
               Encerrar
             </button>
-            <Link href={`/gestor/evento/${eventId}/rodada/${roundId}`} className={cx.botao}>
-              Abrir sorteio →
+            <Link
+              href={`/gestor/evento/${eventId}/rodada/${roundId}`}
+              className={cx.botaoVivo}
+            >
+              Abrir sorteio
             </Link>
           </>
         )}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
+import { Grupo, Opcao } from "@/components/campos";
+import { IconeFormato } from "@/components/icone-formato";
 import { cx } from "@/components/ui";
 import { atualizarEvento, criarEvento } from "../actions";
 
@@ -19,101 +21,77 @@ export function FormEvento({ evento }: { evento?: Evento }) {
   const travado = evento?.formato_travado ?? false;
 
   return (
-    <form action={acao} className="flex flex-col gap-5">
+    <form action={acao} className="flex flex-col gap-7">
       {evento && <input type="hidden" name="id" value={evento.id} />}
 
-      <label className="flex flex-col gap-1">
-        <span className={cx.rotulo}>Nome do evento</span>
-        <input
-          name="nome"
-          required
-          defaultValue={evento?.nome}
-          placeholder="Ex.: Bingo da Festa Junina"
-          className={cx.campo}
-        />
-      </label>
+      <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
+        <label className="flex flex-col gap-2">
+          <span className={cx.rotulo}>Nome do evento</span>
+          <input
+            name="nome"
+            required
+            defaultValue={evento?.nome}
+            placeholder="Bingo da Festa Junina"
+            className={cx.campo}
+          />
+        </label>
+        <label className="flex flex-col gap-2">
+          <span className={cx.rotulo}>Data</span>
+          <input type="date" name="data" defaultValue={evento?.data ?? ""} className={cx.campo} />
+        </label>
+      </div>
 
-      <label className="flex flex-col gap-1">
-        <span className={cx.rotulo}>Data</span>
-        <input type="date" name="data" defaultValue={evento?.data ?? ""} className={cx.campo} />
-      </label>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className={cx.rotulo}>Formato da cartela</legend>
-        {travado && (
-          <>
-            <input type="hidden" name="formato" value={evento!.formato} />
-            <p className="text-xs text-slate-500">
-              Travado: já existem cartelas cadastradas neste formato.
-            </p>
-          </>
-        )}
-        <div className="grid gap-2 sm:grid-cols-2">
-          {(
-            [
-              ["75", "Bingo 75", "Grade 5×5, colunas B-I-N-G-O, centro livre"],
-              ["90", "Bingo 90", "3 linhas × 9 colunas, 15 números"],
-            ] as const
-          ).map(([valor, titulo, desc]) => (
-            <label
-              key={valor}
-              className="flex cursor-pointer gap-3 rounded-xl border border-slate-300 p-3 has-checked:border-slate-900 has-checked:bg-slate-50 has-disabled:cursor-not-allowed has-disabled:opacity-60"
-            >
-              <input
-                type="radio"
-                name={travado ? undefined : "formato"}
-                value={valor}
-                required={!travado}
-                disabled={travado}
-                defaultChecked={(evento?.formato ?? "75") === valor}
-                className="mt-1"
-              />
-              <span>
-                <span className="block font-semibold">{titulo}</span>
-                <span className="block text-sm text-slate-500">{desc}</span>
-              </span>
-            </label>
-          ))}
+      <Grupo
+        titulo="Formato da cartela"
+        ajuda={travado ? "Já existem cartelas cadastradas, então o formato não muda mais." : undefined}
+      >
+        {travado && <input type="hidden" name="formato" value={evento!.formato} />}
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          <Opcao
+            tipo="radio"
+            nome={travado ? undefined : "formato"}
+            valor="75"
+            marcado={(evento?.formato ?? "75") === "75"}
+            desativado={travado}
+            titulo="Bingo 75"
+            descricao="5 colunas B-I-N-G-O, centro livre"
+            icone={<IconeFormato formato="75" />}
+          />
+          <Opcao
+            tipo="radio"
+            nome={travado ? undefined : "formato"}
+            valor="90"
+            marcado={evento?.formato === "90"}
+            desativado={travado}
+            titulo="Bingo 90"
+            descricao="3 linhas com 5 números cada"
+            icone={<IconeFormato formato="90" />}
+          />
         </div>
-      </fieldset>
+      </Grupo>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className={cx.rotulo}>Opções</legend>
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            name="cartela_digital"
-            defaultChecked={evento?.cartela_digital ?? true}
-            className="mt-1 h-4 w-4"
-          />
-          <span>
-            <span className="block font-medium">Oferecer cartela no celular</span>
-            <span className="block text-sm text-slate-500">
-              Após cadastrar a cartela, mostra um QR code para o participante acompanhar no celular.
-            </span>
-          </span>
-        </label>
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            name="aviso_marcacao"
-            defaultChecked={evento?.aviso_marcacao ?? true}
-            className="mt-1 h-4 w-4"
-          />
-          <span>
-            <span className="block font-medium">Avisar marcação esquecida</span>
-            <span className="block text-sm text-slate-500">
-              No celular, destaca o número que saiu e não foi marcado, assim que sair o próximo.
-            </span>
-          </span>
-        </label>
-      </fieldset>
+      <Grupo titulo="No dia do bingo">
+        <Opcao
+          tipo="checkbox"
+          nome="cartela_digital"
+          marcado={evento?.cartela_digital ?? true}
+          titulo="Cartela no celular"
+          descricao="Depois de cadastrar a cartela, aparece um QR code para o participante acompanhar pelo celular."
+        />
+        <Opcao
+          tipo="checkbox"
+          nome="aviso_marcacao"
+          marcado={evento?.aviso_marcacao ?? true}
+          titulo="Aviso de número esquecido"
+          descricao="No celular, o número que saiu e não foi marcado ganha um destaque assim que sair o próximo."
+        />
+      </Grupo>
 
       {estado?.erro && <p className={cx.erro}>{estado.erro}</p>}
       {estado?.ok && <p className={cx.sucesso}>{estado.ok}</p>}
 
-      <button disabled={enviando} className={cx.botao}>
-        {enviando ? "Salvando..." : evento ? "Salvar alterações" : "Criar evento"}
+      <button disabled={enviando} className={`${cx.botao} w-full sm:w-auto sm:self-start`}>
+        {enviando ? "Salvando…" : evento ? "Salvar alterações" : "Criar evento"}
       </button>
     </form>
   );

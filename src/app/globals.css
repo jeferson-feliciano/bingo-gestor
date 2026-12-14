@@ -1,14 +1,43 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+@theme {
+  --font-sans: "Rubik Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Base */
+  --color-tinta: #1a1d3a;
+  --color-nevoa: #f3f4f9;
+  --color-papel: #ffffff;
+  --color-traco: #e2e4ee;
+  --color-apagado: #676b8a;
+
+  /* Uma cor por letra */
+  --color-letra-b: #2f6bff;
+  --color-letra-i: #e6366f;
+  --color-letra-n: #11a683;
+  --color-letra-g: #f59e0b;
+  --color-letra-o: #7a4beb;
+
+  --radius-painel: 20px;
+  --radius-campo: 14px;
 }
 
 body {
   font-family: var(--font-sans);
+  color: var(--color-tinta);
+  background: var(--color-nevoa);
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Entrada do número sorteado na TV */
+:focus-visible {
+  outline: 3px solid var(--color-letra-b);
+  outline-offset: 2px;
+}
+
+.numeros {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Entrada do número sorteado (TV e gestor) */
 @keyframes entrada-bola {
   0% {
     transform: scale(0.3) rotate(-25deg);

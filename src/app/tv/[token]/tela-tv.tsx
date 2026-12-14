@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { IndicadorConexao } from "@/components/indicador-conexao";
 import { PainelNumeros } from "@/components/painel-numeros";
 import { letraDoNumero } from "@/lib/engine";
+import { corDoNumero } from "@/lib/cores";
 import type { EstadoPublico } from "@/lib/estado-publico";
 import { useCanalEvento, type StatusConexao } from "@/lib/realtime/use-canal-evento";
 import { AVISO_DORMIDO_TV } from "@/lib/rotulos";
@@ -76,9 +77,13 @@ export function VisualTV({ estado, conexao }: { estado: EstadoPublico; conexao: 
             {ultimo ? (
               <div
                 key={ultimo}
-                className="animar-bola flex aspect-square w-[30vw] max-w-[50vh] flex-col items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 shadow-[0_0_8vw_rgba(251,191,36,0.35)]"
+                className="animar-bola flex aspect-square w-[30vw] max-w-[50vh] flex-col items-center justify-center rounded-full text-white"
+                style={{
+                  backgroundColor: corDoNumero(evento.formato, ultimo),
+                  boxShadow: `inset 0 -1.6vw 0 rgba(0,0,0,0.15), 0 0 8vw ${corDoNumero(evento.formato, ultimo)}55`,
+                }}
               >
-                {tem75 && <span className="text-[5vw] font-black leading-none">{letraDoNumero(ultimo)}</span>}
+                {tem75 && <span className="text-[5vw] font-black leading-none opacity-85">{letraDoNumero(ultimo)}</span>}
                 <span className="text-[13vw] font-black leading-[0.9] tabular-nums">{ultimo}</span>
               </div>
             ) : (
@@ -91,10 +96,10 @@ export function VisualTV({ estado, conexao }: { estado: EstadoPublico; conexao: 
                 {anteriores.map((n, i) => (
                   <span
                     key={n}
-                    className="flex aspect-square w-[5.2vw] flex-col items-center justify-center rounded-full bg-slate-800 font-black tabular-nums"
-                    style={{ opacity: 1 - i * 0.15 }}
+                    className="flex aspect-square w-[5.2vw] flex-col items-center justify-center rounded-full font-black tabular-nums text-white"
+                    style={{ opacity: 1 - i * 0.15, backgroundColor: corDoNumero(evento.formato, n) }}
                   >
-                    {tem75 && <span className="text-[1vw] leading-none text-amber-400">{letraDoNumero(n)}</span>}
+                    {tem75 && <span className="text-[1vw] leading-none opacity-85">{letraDoNumero(n)}</span>}
                     <span className="text-[2.1vw] leading-none">{n}</span>
                   </span>
                 ))}

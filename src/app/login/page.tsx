@@ -2,6 +2,8 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { Logo } from "@/components/logo";
+import { cx } from "@/components/ui";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 
 function FormLogin() {
@@ -30,31 +32,31 @@ function FormLogin() {
   return (
     <form onSubmit={entrar} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">E-mail</span>
+        <span className={cx.rotulo}>E-mail</span>
         <input
           type="email"
           required
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-lg border border-slate-300 px-4 py-3 text-lg"
+          className={cx.campo}
         />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Senha</span>
+        <span className={cx.rotulo}>Senha</span>
         <input
           type="password"
           required
           autoComplete="current-password"
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
-          className="rounded-lg border border-slate-300 px-4 py-3 text-lg"
+          className={cx.campo}
         />
       </label>
-      {erro && <p className="text-sm text-red-600">{erro}</p>}
+      {erro && <p className={cx.erro}>{erro}</p>}
       <button
         disabled={enviando}
-        className="rounded-xl bg-slate-900 px-5 py-4 text-lg font-semibold text-white disabled:opacity-60"
+        className={`${cx.botao} mt-2 w-full text-lg`}
       >
         {enviando ? "Entrando..." : "Entrar"}
       </button>
@@ -64,11 +66,14 @@ function FormLogin() {
 
 export default function PaginaLogin() {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
-      <h1 className="text-2xl font-bold">Entrar</h1>
-      <Suspense>
-        <FormLogin />
-      </Suspense>
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 p-6">
+      <Logo />
+      <div className={`${cx.painel} flex flex-col gap-6 p-6`}>
+        <h1 className="text-2xl font-extrabold tracking-tight">Entrar na sua conta</h1>
+        <Suspense>
+          <FormLogin />
+        </Suspense>
+      </div>
     </main>
   );
 }

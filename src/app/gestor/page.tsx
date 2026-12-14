@@ -1,19 +1,21 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { IconeFormato } from "@/components/icone-formato";
 import { cx } from "@/components/ui";
+import type { Formato } from "@/lib/engine";
 import { exigirMembro } from "@/lib/server/contexto";
 import { formatarData } from "@/lib/rotulos";
 
-const STATUS_EVENTO: Record<string, string> = {
-  preparacao: "Em preparação",
-  em_andamento: "Em andamento",
-  encerrado: "Encerrado",
+const STATUS_EVENTO: Record<string, { texto: string; classe: string }> = {
+  preparacao: { texto: "Em preparação", classe: "bg-nevoa text-apagado" },
+  em_andamento: { texto: "Acontecendo agora", classe: "bg-letra-n/12 text-letra-n" },
+  encerrado: { texto: "Encerrado", classe: "bg-nevoa text-apagado/80" },
 };
 
 export default function PaginaGestor() {
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-6">
-      <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+      <Suspense fallback={<p className="text-apagado">Carregando eventos…</p>}>
         <ListaEventos />
       </Suspense>
     </main>
@@ -26,49 +28,70 @@ async function ListaEventos() {
     .from("events")
     .select("id, nome, data, formato, status")
     .order("created_at", { ascending: false });
+  const admin = papel === "admin";
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Eventos</h1>
-          <p className="text-sm text-slate-500">
-            {user.email} · {papel === "admin" ? "Gestor" : "Auxiliar"}
+          <h1 className={cx.titulo}>Seus eventos</h1>
+          <p className="mt-1 text-apagado">
+            {user.email}
+            <span className="ml-2 rounded-full bg-papel px-2.5 py-0.5 text-xs font-semibold text-tinta ring-1 ring-traco">
+              {admin ? "Gestor" : "Auxiliar"}
+            </span>
           </p>
         </div>
-        {papel === "admin" && (
+        {admin && (
           <Link href="/gestor/evento/novo" className={cx.botao}>
-            + Novo evento
+            Novo evento
           </Link>
         )}
       </div>
 
       {!eventos?.length ? (
-        <div className={`${cx.cartao} mt-6 text-center text-slate-500`}>
-          Nenhum evento ainda. Crie o primeiro para começar.
+        <div className={`${cx.painel} flex flex-col items-start gap-4 p-8`}>
+          <p className="text-xl font-bold">Nenhum evento por aqui ainda</p>
+          <p className="max-w-md text-apagado">
+            Um evento reúne as cartelas e as rodadas de um bingo. Crie o primeiro para começar a sortear.
+          </p>
+          {admin && (
+            <Link href="/gestor/evento/novo" className={cx.botao}>
+              Criar meu primeiro evento
+            </Link>
+          )}
         </div>
       ) : (
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {eventos.map((e) => (
-            <li key={e.id}>
-              <Link
-                href={`/gestor/evento/${e.id}`}
-                className={`${cx.cartao} block transition hover:border-slate-400`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-lg font-semibold">{e.nome}</span>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold">
-                    Bingo {e.formato}
+        <ul className={`${cx.painel} divide-y-[1.5px] divide-traco overflow-hidden`}>
+          {eventos.map((e) => {
+            const status = STATUS_EVENTO[e.status] ?? STATUS_EVENTO.preparacao;
+            return (
+              <li key={e.id}>
+                <Link
+                  href={`/gestor/evento/${e.id}`}
+                  className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-nevoa/60"
+                >
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-campo bg-nevoa">
+                    <IconeFormato formato={e.formato as Formato} />
                   </span>
-                </div>
-                <p className="mt-1 text-sm text-slate-500">
-                  {[formatarData(e.data), STATUS_EVENTO[e.status]].filter(Boolean).join(" · ")}
-                </p>
-              </Link>
-            </li>
-          ))}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-lg font-bold">{e.nome}</span>
+                    <span className="block text-sm text-apagado">
+                      Bingo {e.formato}
+                      {e.data && <span className="ml-3">{formatarData(e.data)}</span>}
+                    </span>
+                  </span>
+                  <span
+                    className={`hidden shrink-0 rounded-full px-3 py-1 text-xs font-semibold sm:inline ${status.classe}`}
+                  >
+                    {status.texto}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
-    </>
+    </div>
   );
 }

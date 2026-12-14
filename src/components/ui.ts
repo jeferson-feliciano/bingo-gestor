@@ -1,14 +1,21 @@
-/** Classes compartilhadas (Tailwind) para manter as telas consistentes. */
+/** Classes compartilhadas (Tailwind) — ver docs/DESIGN.md. */
+const baseBotao =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-campo px-5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45";
+
 export const cx = {
-  botao:
-    "inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50",
-  botaoSecundario:
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-800 transition hover:bg-slate-100 disabled:opacity-50",
+  botao: `${baseBotao} bg-tinta text-white hover:bg-[#2c3160]`,
+  botaoVivo: `${baseBotao} bg-letra-n text-white hover:bg-[#0e8f71]`,
+  botaoSecundario: `${baseBotao} border-[1.5px] border-traco bg-papel text-tinta hover:border-apagado/50`,
   botaoPerigo:
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50",
-  campo: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base",
-  rotulo: "text-sm font-medium text-slate-700",
-  cartao: "rounded-2xl border border-slate-200 bg-white p-5",
-  erro: "rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700",
-  sucesso: "rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700",
+    "inline-flex min-h-11 items-center justify-center rounded-campo px-4 text-sm font-semibold text-letra-i transition-colors hover:bg-letra-i/10 disabled:opacity-45",
+  campo:
+    "min-h-12 w-full rounded-campo border-[1.5px] border-traco bg-papel px-4 text-base text-tinta placeholder:text-apagado/60 focus:border-letra-b focus:outline-none",
+  rotulo: "text-sm font-semibold text-tinta",
+  ajuda: "text-sm text-apagado",
+  painel: "rounded-painel border-[1.5px] border-traco bg-papel",
+  erro: "rounded-campo bg-letra-i/10 px-4 py-3 text-sm font-medium text-letra-i",
+  sucesso: "rounded-campo bg-letra-n/10 px-4 py-3 text-sm font-medium text-letra-n",
+  titulo: "text-[28px] font-extrabold leading-tight tracking-tight",
+  voltar: "inline-flex min-h-10 items-center text-sm font-medium text-apagado hover:text-tinta",
 };
+

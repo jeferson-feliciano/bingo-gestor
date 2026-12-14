@@ -1,10 +1,17 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Grupo, Opcao } from "@/components/campos";
+import { IconePadrao } from "@/components/icone-padrao";
 import { cx } from "@/components/ui";
 import { FORMATOS, ROTULO_PADRAO, type Formato } from "@/lib/engine";
 import { ROTULO_DORMIDO, ROTULO_EMPATE } from "@/lib/rotulos";
 import { criarRodada, type EstadoForm } from "../../actions";
+
+const DESCRICAO_DORMIDO = {
+  ate_proximo_numero: "Quem não pedir antes do número seguinte perde. Você recebe um aviso e decide.",
+  qualquer_momento: "O bingo pode ser pedido a qualquer momento até a rodada acabar.",
+} as const;
 
 export function FormRodada({ eventId, formato }: { eventId: string; formato: Formato }) {
   const [qtd, setQtd] = useState(1);
@@ -20,23 +27,43 @@ export function FormRodada({ eventId, formato }: { eventId: string; formato: For
   }, undefined);
 
   return (
-    <form key={versao} action={acao} className="flex flex-col gap-5">
+    <form key={versao} action={acao} className="flex flex-col gap-7">
       <input type="hidden" name="event_id" value={eventId} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
-          <span className={cx.rotulo}>Tipo de jogo</span>
-          <select name="padrao" required className={cx.campo} defaultValue="linha">
-            {FORMATOS[formato].padroes.map((p) => (
-              <option key={p} value={p}>
-                {ROTULO_PADRAO[p]}
-              </option>
-            ))}
-          </select>
-        </label>
+      <Grupo titulo="Tipo de jogo">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          {FORMATOS[formato].padroes.map((p, i) => (
+            <label
+              key={p}
+              className="flex cursor-pointer flex-col items-start gap-3 rounded-campo border-[1.5px] border-traco bg-papel p-4 transition-colors has-checked:border-letra-b has-checked:bg-letra-b/5"
+            >
+              <span className="flex w-full items-start justify-between gap-2">
+                <IconePadrao formato={formato} padrao={p} />
+                <input
+                  type="radio"
+                  name="padrao"
+                  value={p}
+                  defaultChecked={i === 0}
+                  className="h-5 w-5 accent-letra-b"
+                />
+              </span>
+              <span className="font-semibold">{ROTULO_PADRAO[p]}</span>
+            </label>
+          ))}
+        </div>
+      </Grupo>
 
-        <label className="flex flex-col gap-1">
-          <span className={cx.rotulo}>Quantidade de prêmios</span>
+      <Grupo titulo="Prêmios" ajuda="A rodada continua até sair o último ganhador. Descrever o prêmio é opcional.">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setQtd((q) => Math.max(1, q - 1))}
+            disabled={qtd <= 1}
+            className={`${cx.botaoSecundario} w-12 px-0 text-xl`}
+            aria-label="Menos um prêmio"
+          >
+            −
+          </button>
           <input
             type="number"
             name="qtd_premios"
@@ -45,60 +72,63 @@ export function FormRodada({ eventId, formato }: { eventId: string; formato: For
             required
             value={qtd}
             onChange={(e) => setQtd(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
-            className={cx.campo}
+            className="numeros min-h-12 w-20 rounded-campo border-[1.5px] border-traco bg-papel text-center text-lg font-bold focus:border-letra-b focus:outline-none"
+            aria-label="Quantidade de prêmios"
           />
-          <span className="text-xs text-slate-500">A rodada segue até sair o último ganhador.</span>
-        </label>
-      </div>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className={cx.rotulo}>Prêmios (opcional)</legend>
-        {Array.from({ length: qtd }, (_, i) => (
-          <label key={i} className="flex items-center gap-2">
-            <span className="w-8 shrink-0 text-sm font-bold text-slate-500">{i + 1}º</span>
-            <input
-              name={`premio_${i + 1}`}
-              placeholder="Ex.: Cesta de café da manhã"
-              maxLength={120}
-              className={cx.campo}
-            />
-          </label>
-        ))}
-      </fieldset>
-
-      <label className="flex items-start gap-3">
-        <input type="checkbox" name="repetir_ganhador" className="mt-1 h-4 w-4" />
-        <span>
-          <span className="block font-medium">Permitir que a mesma cartela ganhe de novo</span>
-          <span className="block text-sm text-slate-500">
-            Só com outra linha, coluna etc. ainda não premiada.
-          </span>
-        </span>
-      </label>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className={cx.rotulo}>Bingo dormido (pediu depois do número seguinte)</legend>
-        {(Object.keys(ROTULO_DORMIDO) as (keyof typeof ROTULO_DORMIDO)[]).map((m, i) => (
-          <label key={m} className="flex items-center gap-3">
-            <input type="radio" name="modo_dormido" value={m} defaultChecked={i === 0} />
-            <span>{ROTULO_DORMIDO[m]}</span>
-          </label>
-        ))}
-        <span className="text-xs text-slate-500">
-          No primeiro modo, o sistema avisa você quando um bingo ficar dormido, e você decide.
-        </span>
-      </fieldset>
-
-      {qtd > 1 ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className={cx.rotulo}>Empate (desempate pela maior pedra)</legend>
-          {(Object.keys(ROTULO_EMPATE) as (keyof typeof ROTULO_EMPATE)[]).map((m, i) => (
-            <label key={m} className="flex items-center gap-3">
-              <input type="radio" name="modo_empate" value={m} defaultChecked={i === 0} />
-              <span>{ROTULO_EMPATE[m]}</span>
+          <button
+            type="button"
+            onClick={() => setQtd((q) => Math.min(50, q + 1))}
+            className={`${cx.botaoSecundario} w-12 px-0 text-xl`}
+            aria-label="Mais um prêmio"
+          >
+            +
+          </button>
+          <span className="text-apagado">{qtd === 1 ? "prêmio" : "prêmios"}</span>
+        </div>
+        <div className="mt-1 flex flex-col gap-2">
+          {Array.from({ length: qtd }, (_, i) => (
+            <label key={i} className="flex items-center gap-3">
+              <span className="numeros w-8 shrink-0 text-right font-bold text-apagado">{i + 1}º</span>
+              <input
+                name={`premio_${i + 1}`}
+                placeholder={i === 0 ? "Cesta de café da manhã" : "Descrição do prêmio"}
+                maxLength={120}
+                className={cx.campo}
+              />
             </label>
           ))}
-        </fieldset>
+        </div>
+      </Grupo>
+
+      <Grupo titulo="Ganhar de novo">
+        <Opcao
+          tipo="checkbox"
+          nome="repetir_ganhador"
+          titulo="A mesma cartela pode ganhar outro prêmio"
+          descricao="Só com outra linha, coluna ou diagonal que ainda não foi premiada."
+        />
+      </Grupo>
+
+      <Grupo titulo="Bingo pedido atrasado">
+        {(Object.keys(ROTULO_DORMIDO) as (keyof typeof ROTULO_DORMIDO)[]).map((m, i) => (
+          <Opcao
+            key={m}
+            tipo="radio"
+            nome="modo_dormido"
+            valor={m}
+            marcado={i === 0}
+            titulo={ROTULO_DORMIDO[m]}
+            descricao={DESCRICAO_DORMIDO[m]}
+          />
+        ))}
+      </Grupo>
+
+      {qtd > 1 ? (
+        <Grupo titulo="Empate" ajuda="O desempate é sempre pela maior pedra tirada do globo.">
+          {(Object.keys(ROTULO_EMPATE) as (keyof typeof ROTULO_EMPATE)[]).map((m, i) => (
+            <Opcao key={m} tipo="radio" nome="modo_empate" valor={m} marcado={i === 0} titulo={ROTULO_EMPATE[m]} />
+          ))}
+        </Grupo>
       ) : (
         <input type="hidden" name="modo_empate" value="volta_ao_jogo" />
       )}
@@ -106,8 +136,8 @@ export function FormRodada({ eventId, formato }: { eventId: string; formato: For
       {estado?.erro && <p className={cx.erro}>{estado.erro}</p>}
       {estado?.ok && <p className={cx.sucesso}>{estado.ok}</p>}
 
-      <button disabled={enviando} className={cx.botao}>
-        {enviando ? "Criando..." : "Criar rodada"}
+      <button disabled={enviando} className={`${cx.botao} w-full sm:w-auto sm:self-start`}>
+        {enviando ? "Criando…" : "Criar rodada"}
       </button>
     </form>
   );

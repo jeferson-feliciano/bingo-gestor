@@ -45,6 +45,13 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 - Indicador "Ao vivo / Reconectando" no gestor e na TV
 - 47 testes passando
 
+## ✅ Novo visual do gestor
+- Direção "moderno e limpo" ([`DESIGN.md`](DESIGN.md)): cada letra B-I-N-G-O tem sua cor, e o número leva a cor
+  da letra em toda parte (bola, botão Lançar enquanto digita, painel, histórico, TV)
+- Fonte Rubik hospedada no próprio app, painéis com borda em vez de sombra, botões de 48 px para o toque
+- Rodadas em linha do tempo numerada; tipo de jogo escolhido por miniatura da cartela com o padrão destacado
+- Formato do evento com miniatura da cartela (5×5 ou 3×9)
+
 ## ⏭️ Próximas
 5. Cadastro de cartelas por foto
 6. Gestão do jogo (ranking, alertas, conferência, prêmios, empate)

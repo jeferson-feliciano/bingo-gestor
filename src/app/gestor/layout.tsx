@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Logo } from "@/components/logo";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 async function sair() {
@@ -12,13 +13,15 @@ async function sair() {
 export default function LayoutGestor({ children }: LayoutProps<"/gestor">) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <Link href="/gestor" className="text-lg font-black tracking-tight">
-            Bingo <span className="text-emerald-600">Gestor</span>
+      <header className="sticky top-0 z-10 border-b-[1.5px] border-traco bg-papel/90 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+          <Link href="/gestor" aria-label="Início">
+            <Logo />
           </Link>
           <form action={sair}>
-            <button className="text-sm font-medium text-slate-500 hover:text-slate-900">Sair</button>
+            <button className="min-h-10 rounded-campo px-3 text-sm font-medium text-apagado hover:bg-nevoa hover:text-tinta">
+              Sair
+            </button>
           </form>
         </div>
       </header>

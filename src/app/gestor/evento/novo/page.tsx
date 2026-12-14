@@ -4,12 +4,13 @@ import { FormEvento } from "../form-evento";
 
 export default function NovoEvento() {
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 p-4 sm:p-6">
-      <Link href="/gestor" className="text-sm text-slate-500 hover:text-slate-900">
-        ← Eventos
+    <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:px-6">
+      <Link href="/gestor" className={cx.voltar}>
+        Voltar para eventos
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">Novo evento</h1>
-      <div className={`${cx.cartao} mt-4`}>
+      <h1 className={`${cx.titulo} mt-2`}>Novo evento</h1>
+      <p className="mt-1 text-apagado">Você cria as rodadas logo em seguida.</p>
+      <div className={`${cx.painel} mt-6 p-5 sm:p-6`}>
         <FormEvento />
       </div>
     </main>
