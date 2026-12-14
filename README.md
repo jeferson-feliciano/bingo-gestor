@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bingo Gestor
 
-## Getting Started
+Sistema web para gerenciar bingos **presenciais**: o globo e as cartelas são físicos; o sistema
+conhece todas as cartelas (fotografadas na entrada), acompanha o sorteio em tempo real, detecta e
+valida ganhadores, controla prêmios e exibe o jogo numa TV.
 
-First, run the development server:
+Especificação completa: [`docs/PROMPT.md`](docs/PROMPT.md).
+
+## Stack
+
+Next.js (App Router, TypeScript) · Tailwind · Supabase (Postgres, Auth, Storage, Realtime, RLS) ·
+API do Claude (leitura das fotos das cartelas) · Vitest.
+
+## Rodando localmente
+
+1. Crie um projeto no [Supabase](https://supabase.com).
+2. Aplique a migration `supabase/migrations/20261214000000_init.sql`
+   (SQL Editor do Supabase, ou `supabase db push` com a CLI).
+3. Em **Authentication → Users**, crie o usuário do gestor (e-mail e senha).
+4. Copie `.env.example` para `.env.local` e preencha as chaves.
+5. Instale e rode:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+O primeiro acesso do gestor cria a organização dele automaticamente, como **admin**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm test` | Testes do motor de regras |
+| `npm run typecheck` | Checagem de tipos |
+| `npm run lint` | Lint |
+| `npm run build` | Build de produção |
 
-## Learn More
+## Estrutura
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/lib/engine/      Motor de regras puro (formatos, padrões, ranking, bingo, dormido, empate)
+src/lib/supabase/    Clientes Supabase (navegador, servidor, admin)
+src/app/             Telas (login, gestor; próximas: TV, participante)
+supabase/migrations  Schema, regras no banco e RLS
+docs/PROMPT.md       Especificação do produto
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Progresso
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Veja [`docs/PROGRESSO.md`](docs/PROGRESSO.md).
