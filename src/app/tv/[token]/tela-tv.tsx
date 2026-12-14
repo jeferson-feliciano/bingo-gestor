@@ -33,6 +33,21 @@ export function VisualTV({ estado, conexao }: { estado: EstadoPublico; conexao: 
   const tem75 = evento.formato.layout === "75";
   const [telaCheia, setTelaCheia] = useState(false);
 
+  // Anúncio do ganhador: aparece por 25 s depois da confirmação.
+  const ultimoGanhador = [...estado.ganhadores].sort((a, b) => b.em.localeCompare(a.em))[0];
+  const [anuncioVisivel, setAnuncioVisivel] = useState(false);
+  useEffect(() => {
+    if (!ultimoGanhador?.em) return;
+    const restante = 25000 - (Date.now() - Date.parse(ultimoGanhador.em));
+    if (restante <= 0) return;
+    const mostrar = setTimeout(() => setAnuncioVisivel(true), 0);
+    const esconder = setTimeout(() => setAnuncioVisivel(false), restante);
+    return () => {
+      clearTimeout(mostrar);
+      clearTimeout(esconder);
+    };
+  }, [ultimoGanhador?.em]);
+
   useEffect(() => {
     const f = () => setTelaCheia(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", f);
@@ -108,6 +123,20 @@ export function VisualTV({ estado, conexao }: { estado: EstadoPublico; conexao: 
             <p className="text-[1.4vw] text-slate-400">
               {sorteios.length} {sorteios.length === 1 ? "número sorteado" : "números sorteados"}
             </p>
+            {estado.ganhadores.length > 0 && (
+              <ol className="flex w-full max-w-[30vw] flex-col gap-[0.6vh]">
+                {estado.ganhadores.map((g) => (
+                  <li
+                    key={g.posicao}
+                    className="flex items-center gap-[0.8vw] rounded-xl bg-white/8 px-[1vw] py-[0.8vh] text-[1.3vw]"
+                  >
+                    <span className="font-black text-amber-400">{g.posicao}º</span>
+                    <span className="truncate font-bold">{g.nome}</span>
+                    {g.descricao && <span className="truncate text-slate-400">{g.descricao}</span>}
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
 
           {/* Painel */}
@@ -115,6 +144,22 @@ export function VisualTV({ estado, conexao }: { estado: EstadoPublico; conexao: 
             <PainelNumeros formato={evento.formato} sorteios={sorteios} variante="tv" />
           </section>
         </main>
+      )}
+
+      {anuncioVisivel && ultimoGanhador && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-[2vh] bg-slate-950/90 text-center backdrop-blur-sm">
+          <p className="animar-bola text-[11vw] font-black leading-none tracking-tight">
+            <span style={{ color: "#2f6bff" }}>B</span>
+            <span style={{ color: "#e6366f" }}>I</span>
+            <span style={{ color: "#11a683" }}>N</span>
+            <span style={{ color: "#f59e0b" }}>G</span>
+            <span style={{ color: "#7a4beb" }}>O</span>!
+          </p>
+          <p className="text-[5vw] font-black">{ultimoGanhador.nome}</p>
+          <p className="text-[2.4vw] font-semibold text-slate-300">
+            {ultimoGanhador.posicao}º prêmio{ultimoGanhador.descricao ? `: ${ultimoGanhador.descricao}` : ""}
+          </p>
+        </div>
       )}
 
       {/* Rodapé */}

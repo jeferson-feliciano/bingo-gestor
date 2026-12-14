@@ -291,6 +291,16 @@ export async function desfazerUltimo(roundId: string): Promise<ResultadoSorteio>
     .maybeSingle();
   if (!ultimo) return { ok: false, erro: "Nenhum número para desfazer." };
 
+  const { count: premiosComEsse } = await db
+    .from("prizes")
+    .select("posicao", { count: "exact", head: true })
+    .eq("round_id", roundId)
+    .eq("fechado_no_sorteio", ultimo.ordem)
+    .not("winner_card_id", "is", null);
+  if (premiosComEsse) {
+    return { ok: false, erro: `O ${ultimo.numero} fechou um prêmio já entregue e não pode ser desfeito.` };
+  }
+
   await db.from("draws").update({ desfeito: true }).eq("id", ultimo.id);
   await db.from("audit_log").insert({
     organization_id: organizationId,

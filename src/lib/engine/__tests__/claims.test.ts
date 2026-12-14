@@ -93,8 +93,8 @@ describe("alertasDoGestor", () => {
     const depois = alertasDoGestor(estado({ sorteios: [...LINHA1_A, 70] }), [cartelaA, cartelaB]);
     expect(depois).toMatchObject([{ cartelaId: "A", tipo: "bingo_dormido" }]);
 
-    // Dois números depois, não repete o alerta de dormido.
-    expect(alertasDoGestor(estado({ sorteios: [...LINHA1_A, 70, 71] }), [cartelaA])).toEqual([]);
+    // Com janela de 1 número, dois números depois o alerta some.
+    expect(alertasDoGestor(estado({ sorteios: [...LINHA1_A, 70, 71] }), [cartelaA], 1)).toEqual([]);
   });
 
   it("detecta empate: duas cartelas fechando com o mesmo número", () => {

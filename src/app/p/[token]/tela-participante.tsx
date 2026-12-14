@@ -127,6 +127,20 @@ export function TelaParticipante({ token, inicial }: { token: string; inicial: D
         </div>
       </section>
 
+      {estado.ganhadores.length > 0 && (
+        <section className={`${cx.painel} p-4`}>
+          <h2 className="mb-2 font-bold">Ganhadores da rodada</h2>
+          <ol className="flex flex-col gap-1 text-sm">
+            {estado.ganhadores.map((g) => (
+              <li key={g.posicao}>
+                <span className="font-bold">{g.posicao}º</span> {g.nome}
+                {g.descricao && <span className="text-apagado">: {g.descricao}</span>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <p className="text-sm text-apagado">
         Toque nos números para marcar, ou marque no papel. Toque de novo para desmarcar.
       </p>

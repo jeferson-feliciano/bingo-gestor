@@ -87,8 +87,22 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 - Excluir evento (lista e configurações), com confirmação digitando o nome. Apaga também as fotos
 - Migration `20261214030000_equipe.sql`
 
+## ✅ Etapa 6: Gestão do jogo
+- O painel de sorteio ganhou a **central do jogo**, que é recalculada a cada número sorteado:
+  - **Bingo detectado** automaticamente, inclusive para quem marca no papel. Abre "Conferir e confirmar",
+    que mostra a cartela com os números sorteados e o padrão vencedor contornado
+  - **Empate**: cartelas que fecharam com o mesmo número são agrupadas, com desempate pela pedra digitada.
+    Pedra igual pede nova tirada. Respeita "volta ao jogo" e "leva o próximo"
+  - **Bingo não pedido (dormido)**: aviso por alguns números, com "Validar mesmo assim" registrado como exceção
+  - No modo "qualquer momento", quem fechou antes tem prioridade
+- **Prêmios**: lista com ganhador, padrão e número que fechou. A rodada encerra sozinha no último prêmio
+- **Perto de ganhar**: ranking com quanto falta e quais números
+- **Conferir cartela**: busca por nome, código ou série e resposta na hora (válido, dormido ou quanto falta)
+- Não deixa desfazer um número que fechou prêmio já entregue
+- **TV**: anúncio "BINGO! Nome" por 25 s e lista de ganhadores; o celular do participante também mostra a lista
+- Motor: `avaliarConfirmacao` + testes (70 no total)
+
 ## ⏭️ Próximas
-6. Gestão do jogo (ranking, alertas, conferência, prêmios, empate)
 7. Participante: botão BINGO!
 8. Relatório + acabamento + deploy
 

@@ -42,8 +42,11 @@ export async function carregarEstadoPublico(
 
   const [sorteios, { data: premios }] = await Promise.all([
     carregarSorteios(db, rodada.id),
-    db.from("prizes").select("posicao, descricao, winner_card_id").eq("round_id", rodada.id),
+    db
+      .from("prizes")
+      .select("posicao, descricao, winner_card_id, awarded_at, ganhador:cards(participants(nome))")
+      .eq("round_id", rodada.id),
   ]);
 
-  return montarEstadoPublico(evento, rodada, sorteios, premios ?? []);
+  return montarEstadoPublico(evento, rodada, sorteios, (premios ?? []) as unknown as Parameters<typeof montarEstadoPublico>[3]);
 }

@@ -117,7 +117,12 @@ export interface Alerta extends Fechamento {
  * Alertas para o painel do gestor: cartelas com bingo válido agora
  * e cartelas cujo bingo ficou dormido no último número sorteado.
  */
-export function alertasDoGestor(estado: EstadoRodada, cartelas: readonly Cartela[]): Alerta[] {
+export function alertasDoGestor(
+  estado: EstadoRodada,
+  cartelas: readonly Cartela[],
+  /** Por quantos números seguintes o alerta de "dormido" continua visível. */
+  janelaDormido = 3,
+): Alerta[] {
   const ultimo = estado.sorteios.length - 1;
   const out: Alerta[] = [];
   for (const cartela of cartelas) {
@@ -130,8 +135,8 @@ export function alertasDoGestor(estado: EstadoRodada, cartelas: readonly Cartela
       fechadoNoSorteio: r.fechadoNoSorteio,
     };
     if (r.status === "bingo") out.push({ ...base, tipo: "bingo_detectado" });
-    // Só alerta "dormido" no momento em que dormiu (fechou no penúltimo número).
-    else if (r.status === "dormido" && r.fechadoNoSorteio === ultimo - 1) {
+    // "Dormido" aparece logo depois de dormir e some após alguns números.
+    else if (r.status === "dormido" && r.fechadoNoSorteio >= ultimo - janelaDormido) {
       out.push({ ...base, tipo: "bingo_dormido" });
     }
   }
@@ -151,4 +156,51 @@ export function agruparReclamacoes(validas: readonly Fechamento[]): Fechamento[]
     porSorteio.set(f.fechadoNoSorteio, grupo);
   }
   return [...porSorteio.entries()].sort(([a], [b]) => a - b).map(([, g]) => [...g.values()]);
+}
+
+export type ResultadoConfirmacao =
+  /** Pode premiar. Grupo com mais de uma cartela = empate (fecharam com o mesmo número). */
+  | { status: "ok"; instancia: { id: string; rotulo: string }; grupo: Fechamento[] }
+  /** Outra cartela fechou ANTES e ainda não foi premiada: ela tem prioridade. */
+  | { status: "anterior"; anteriores: Fechamento[] }
+  | { status: Exclude<StatusVerificacao, "bingo">; resultado: ResultadoVerificacao };
+
+/**
+ * Avalia o pedido de confirmar uma cartela como ganhadora:
+ * valida o bingo, procura empates (mesmo número) e bingos anteriores pendentes.
+ */
+export function avaliarConfirmacao(
+  estado: EstadoRodada,
+  cartelas: readonly Cartela[],
+  cartelaId: string,
+  opcoes: OpcoesVerificacao = {},
+): ResultadoConfirmacao {
+  const alvo = cartelas.find((c) => c.id === cartelaId);
+  if (!alvo) return { status: "nao_completo", resultado: { status: "nao_completo" } };
+
+  const r = verificarCartela(estado, alvo, opcoes);
+  if (r.status !== "bingo" || !r.instancia || r.fechadoNoSorteio === undefined) {
+    return { status: r.status as Exclude<StatusVerificacao, "bingo">, resultado: r };
+  }
+
+  const outros: Fechamento[] = [];
+  for (const c of cartelas) {
+    if (c.id === cartelaId) continue;
+    const v = verificarCartela(estado, c);
+    if (v.status === "bingo" && v.instancia && v.fechadoNoSorteio !== undefined) {
+      outros.push({ cartelaId: c.id, instanciaId: v.instancia.id, fechadoNoSorteio: v.fechadoNoSorteio });
+    }
+  }
+
+  const anteriores = outros.filter((f) => f.fechadoNoSorteio < r.fechadoNoSorteio!);
+  if (anteriores.length) return { status: "anterior", anteriores };
+
+  return {
+    status: "ok",
+    instancia: r.instancia,
+    grupo: [
+      { cartelaId, instanciaId: r.instancia.id, fechadoNoSorteio: r.fechadoNoSorteio },
+      ...outros.filter((f) => f.fechadoNoSorteio === r.fechadoNoSorteio),
+    ],
+  };
 }

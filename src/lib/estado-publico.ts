@@ -15,6 +15,8 @@ export interface EstadoPublico {
   } | null;
   /** Números sorteados na ordem. */
   sorteios: number[];
+  /** Ganhadores da rodada mostrada, na ordem dos prêmios. */
+  ganhadores: { posicao: number; descricao: string | null; nome: string; em: string }[];
   atualizadoEm: string;
 }
 
@@ -31,6 +33,8 @@ interface LinhaPremio {
   posicao: number;
   descricao: string | null;
   winner_card_id: string | null;
+  awarded_at?: string | null;
+  ganhador?: { participants: { nome: string } | null } | null;
 }
 
 export function montarEstadoPublico(
@@ -59,6 +63,15 @@ export function montarEstadoPublico(
       premioDaVez,
     },
     sorteios,
+    ganhadores: premios
+      .filter((p) => p.winner_card_id)
+      .sort((a, b) => a.posicao - b.posicao)
+      .map((p) => ({
+        posicao: p.posicao,
+        descricao: p.descricao,
+        nome: p.ganhador?.participants?.nome ?? "Ganhador",
+        em: p.awarded_at ?? "",
+      })),
     atualizadoEm: new Date().toISOString(),
   };
 }
