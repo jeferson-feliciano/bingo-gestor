@@ -2,8 +2,6 @@
 -- Bingo Gestor — schema inicial (V1, já multi-organização)
 -- =====================================================================
 
-create extension if not exists pgcrypto;
-
 -- ---------- Tipos ----------
 create type papel_membro      as enum ('admin', 'auxiliar');
 create type formato_bingo     as enum ('75', '90');
@@ -15,10 +13,11 @@ create type modo_empate       as enum ('volta_ao_jogo', 'leva_proximo');
 create type origem_reclamacao as enum ('botao', 'gestor', 'alerta');
 create type status_reclamacao as enum ('pendente', 'confirmada', 'rejeitada');
 
--- Token longo e aleatório (256 bits) para links de participante e TV.
+-- Token longo e aleatório (2 UUIDs v4 = 244 bits) para links de participante e TV.
+-- Usa só funções nativas do Postgres (sem depender do schema "extensions").
 create or replace function gerar_token() returns text
 language sql volatile as $$
-  select encode(gen_random_bytes(32), 'hex')
+  select replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')
 $$;
 
 -- ---------- Organizações ----------
@@ -70,7 +69,7 @@ create table cards (
   organization_id  uuid not null references organizations(id) on delete cascade,
   event_id         uuid not null references events(id) on delete cascade,
   participant_id   uuid not null references participants(id) on delete cascade,
-  codigo_interno   text not null default upper(substr(encode(gen_random_bytes(5), 'hex'), 1, 8)),
+  codigo_interno   text not null default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)),
   serial           text,
   grade            jsonb not null,
   assinatura       text not null,             -- assinaturaGrade() do motor, p/ duplicidade

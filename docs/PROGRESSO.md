@@ -10,7 +10,7 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
   - formato do evento trava na 1ª cartela (trigger)
   - número fora da faixa e número repetido na rodada são bloqueados no banco
   - série e grade duplicadas bloqueadas por evento
-  - tokens de participante/TV com 256 bits
+  - tokens de participante/TV com 244 bits aleatórios
   - bucket privado `cartelas` para as fotos
 - Migration testada num Postgres 16 local com stubs de `auth`/`storage`
 
