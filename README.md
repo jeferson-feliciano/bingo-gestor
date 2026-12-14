@@ -34,6 +34,9 @@ O primeiro acesso do gestor cria a organização dele automaticamente, como **ad
 3. Abra a **tela da TV** (botão no evento) no monitor ou TV.
 4. No painel de sorteio, digite cada número que sair do globo e confirme. A TV atualiza na hora.
 
+> Leitura das fotos: defina `ANTHROPIC_API_KEY` (Claude Console) nas variáveis de ambiente.
+> Sem ela, o cadastro de cartelas funciona com digitação manual.
+
 > Tempo real: o app usa canais de *Broadcast* do Supabase Realtime. Eles funcionam com a configuração
 > padrão do projeto. Não ative "somente canais privados" nas configurações do Realtime.
 
