@@ -151,6 +151,9 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
   "Desfazer" para baixo; relatório mostra os prêmios em lista no celular. Conferido em 360 e 390 px
   em todas as telas (exceto a TV)
 
+- Aviso "Date.now() while prerendering" em toda página do gestor: o cliente Supabase lia o relógio ao
+  carregar a sessão. `criarClienteServidor` agora chama `await io()` antes
+
 ## ⏭️ Ideias para depois
 - Testes de ponta a ponta (Playwright) contra um Supabase de teste
 - Mostrar o empate também na TV

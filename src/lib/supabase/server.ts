@@ -1,11 +1,14 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 /** Cliente Supabase no servidor, com a sessão do usuário logado (respeita RLS). */
 export async function criarClienteServidor() {
   const cookieStore = await cookies();
+  // O cliente lê Date.now() ao carregar a sessão: isso só pode acontecer na hora do pedido.
+  await io();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
