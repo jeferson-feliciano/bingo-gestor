@@ -78,6 +78,19 @@ function normalizar(formato: Formato, linhas: unknown): Grade {
   );
 }
 
+/** Último recurso: pega o primeiro objeto JSON escrito na resposta. */
+export function jsonDoTexto(texto: string): Record<string, unknown> {
+  const inicio = texto.indexOf("{");
+  const fim = texto.lastIndexOf("}");
+  if (inicio < 0 || fim <= inicio) return {};
+  try {
+    const v = JSON.parse(texto.slice(inicio, fim + 1));
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
+}
+
 /** Lê a cartela da foto com o Claude (visão) e devolve a grade para conferência. */
 export async function lerCartelaDaFoto(
   entrada: Formato,
@@ -91,21 +104,27 @@ export async function lerCartelaDaFoto(
     max_tokens: 1500,
     system:
       "Você lê cartelas de bingo fotografadas e transcreve os números com exatidão. Nunca invente: se um número estiver ilegível, devolva null naquela posição. Se houver mais de uma cartela na foto, leia a maior e mais centralizada.",
+    // Sem tool_choice forçado: alguns modelos recusam "tool"/"any". O pedido manda usar a
+    // ferramenta e, se o modelo responder em texto, o JSON é lido do texto.
     tools: [FERRAMENTA],
-    tool_choice: { type: "tool", name: FERRAMENTA.name },
+    tool_choice: { type: "auto" },
     messages: [
       {
         role: "user",
         content: [
           { type: "image", source: { type: "base64", media_type: mediaType, data: imagemBase64 } },
-          { type: "text", text: `${descreverCartela(formato)} Leia a cartela da foto.` },
+          {
+            type: "text",
+            text: `${descreverCartela(formato)} Leia a cartela da foto e responda chamando a ferramenta ${FERRAMENTA.name}.`,
+          },
         ],
       },
     ],
   });
 
   const uso = resposta.content.find((b) => b.type === "tool_use");
-  const dados = (uso && "input" in uso ? uso.input : {}) as {
+  const texto = resposta.content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
+  const dados = (uso && "input" in uso ? uso.input : jsonDoTexto(texto)) as {
     linhas?: unknown;
     serial?: string | null;
     legivel?: boolean;
@@ -115,7 +134,7 @@ export async function lerCartelaDaFoto(
   return {
     grade: normalizar(formato, dados.linhas),
     serial: typeof dados.serial === "string" && dados.serial.trim() ? dados.serial.trim().slice(0, 60) : null,
-    legivel: dados.legivel !== false,
+    legivel: Array.isArray(dados.linhas) && dados.legivel !== false,
     observacao: dados.observacao ?? null,
     bruto: dados,
   };

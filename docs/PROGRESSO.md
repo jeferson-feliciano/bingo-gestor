@@ -124,6 +124,8 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 ## 🐞 Correções
 - Cadastro por foto: a foto ia como texto base64 e passava do limite das Server Actions (1 milhão de
   caracteres) — "Maximum array nesting exceeded". Agora vai como arquivo, dentro de um FormData
+- Leitura pela IA: o modelo recusou `tool_choice` forçado ("tool"/"any"). Agora usa "auto", pede a
+  ferramenta no texto e, se vier texto, lê o JSON dele
 
 ## ⏭️ Ideias para depois
 - Testes de ponta a ponta (Playwright) contra um Supabase de teste
