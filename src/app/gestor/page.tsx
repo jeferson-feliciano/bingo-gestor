@@ -35,11 +35,11 @@ async function ListaEventos() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <h1 className={cx.titulo}>Seus eventos</h1>
-          <p className="mt-1 text-apagado">
+          <p className="mt-1 break-all text-apagado">
             {user.email}
-            <span className="ml-2 rounded-full bg-papel px-2.5 py-0.5 text-xs font-semibold text-tinta ring-1 ring-traco">
+            <span className="ml-2 inline-block break-normal rounded-full bg-papel px-2.5 py-0.5 text-xs font-semibold text-tinta ring-1 ring-traco">
               {admin ? "Gestor" : "Auxiliar"}
             </span>
           </p>

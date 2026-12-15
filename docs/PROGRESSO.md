@@ -127,6 +127,12 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 - Leitura pela IA: o modelo recusou `tool_choice` forçado ("tool"/"any"). Agora usa "auto", pede a
   ferramenta no texto e, se vier texto, lê o JSON dele
 
+- Celular: a grade da tela de sorteio (e de outros formulários) não tinha coluna definida no celular e
+  se alargava para caber textos longos, cortando a tela. Agora usa `grid-cols-1` (minmax(0,1fr)).
+  E-mail longo quebra linha; textos do jogo quebram linha em vez de "…"; prêmio entregue leva bola e
+  "Desfazer" para baixo; relatório mostra os prêmios em lista no celular. Conferido em 360 e 390 px
+  em todas as telas (exceto a TV)
+
 ## ⏭️ Ideias para depois
 - Testes de ponta a ponta (Playwright) contra um Supabase de teste
 - Mostrar o empate também na TV

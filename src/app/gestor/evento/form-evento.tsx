@@ -37,7 +37,7 @@ export function FormEvento({ evento }: { evento?: Evento }) {
     <form action={acao} className="flex flex-col gap-7">
       {evento && <input type="hidden" name="id" value={evento.id} />}
 
-      <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
         <label className="flex flex-col gap-2">
           <span className={cx.rotulo}>Nome do evento</span>
           <input
@@ -67,7 +67,7 @@ export function FormEvento({ evento }: { evento?: Evento }) {
         <input type="hidden" name="numero_maximo" value={formato.maximo} />
         <input type="hidden" name="centro_livre" value={formato.centroLivre ? "on" : ""} />
 
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {(
             [
               ["75", "5 colunas B-I-N-G-O", "Grade 5×5, números por coluna"],

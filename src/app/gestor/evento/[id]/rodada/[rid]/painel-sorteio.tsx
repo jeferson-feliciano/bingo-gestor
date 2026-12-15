@@ -129,7 +129,7 @@ export function PainelSorteio({ roundId, tvToken, formato, painelInicial }: Prop
 
       <CentralJogo roundId={roundId} formato={formato} painel={painel} onPainel={setPainel} />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           {/* Último número */}
           <div className={`${cx.painel} flex items-center gap-5 p-5`}>

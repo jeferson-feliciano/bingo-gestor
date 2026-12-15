@@ -335,8 +335,8 @@ function ModalEmpate({
         {empate.cartelas.map((c) => (
           <li key={c.cartelaId} className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-bold">{c.nome}</p>
-              <p className="truncate text-sm text-apagado">
+              <p className="wrap-anywhere font-bold">{c.nome}</p>
+              <p className="wrap-anywhere text-sm text-apagado">
                 {rotuloCartela(c)}, {c.rotulo}
               </p>
             </div>
@@ -396,15 +396,15 @@ export function PremiosRodada({ roundId, painel, formato, onPainel }: Props) {
           return (
             <li
               key={p.posicao}
-              className={`flex items-center gap-3 rounded-campo px-3 py-2.5 ${
+              className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-campo px-3 py-2.5 ${
                 p.ganhador ? "bg-letra-n/8" : vez ? "bg-nevoa ring-1 ring-tinta/20" : "bg-nevoa/60"
               }`}
             >
               <span className="numeros w-9 shrink-0 text-lg font-extrabold text-apagado">{p.posicao}º</span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{p.descricao ?? `${p.posicao}º prêmio`}</p>
+              <div className="min-w-0 flex-1 basis-40">
+                <p className="wrap-anywhere font-semibold">{p.descricao ?? `${p.posicao}º prêmio`}</p>
                 {p.ganhador ? (
-                  <p className="truncate text-sm text-letra-n">
+                  <p className="wrap-anywhere text-sm text-letra-n">
                     {p.ganhador.nome}, {p.ganhador.rotulo.toLowerCase()}
                     {p.ganhador.numero ? ` com o ${p.ganhador.numero}` : ""}
                   </p>
@@ -412,15 +412,19 @@ export function PremiosRodada({ roundId, painel, formato, onPainel }: Props) {
                   <p className="text-sm text-apagado">{vez ? "Valendo agora" : "Aguardando"}</p>
                 )}
               </div>
-              {p.ganhador?.numero && <Bola formato={formato} numero={p.ganhador.numero} tamanho={34} />}
-              {p.desfazivel && p.ganhador && p.posicao === lote[0]?.posicao && (
-                <button
-                  type="button"
-                  onClick={() => setConfirmando(true)}
-                  className="min-h-10 shrink-0 rounded-campo px-2.5 text-sm font-semibold text-letra-i hover:bg-letra-i/10"
-                >
-                  Desfazer
-                </button>
+              {(p.ganhador?.numero || (p.desfazivel && p.ganhador && p.posicao === lote[0]?.posicao)) && (
+                <div className="ml-auto flex shrink-0 items-center gap-1">
+                  {p.ganhador?.numero && <Bola formato={formato} numero={p.ganhador.numero} tamanho={34} />}
+                  {p.desfazivel && p.ganhador && p.posicao === lote[0]?.posicao && (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmando(true)}
+                      className="min-h-10 shrink-0 rounded-campo px-2.5 text-sm font-semibold text-letra-i hover:bg-letra-i/10"
+                    >
+                      Desfazer
+                    </button>
+                  )}
+                </div>
               )}
             </li>
           );
@@ -522,11 +526,11 @@ export function AbasJogo({ roundId, formato, painel, onPainel }: Props) {
                   {l.faltam === 0 ? "✓" : l.faltam}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">
+                  <p className="wrap-anywhere font-semibold">
                     {l.nome}
                     {l.jaGanhou && <span className="ml-2 text-xs font-semibold text-letra-n">já ganhou</span>}
                   </p>
-                  <p className="truncate text-sm text-apagado">
+                  <p className="wrap-anywhere text-sm text-apagado">
                     {rotuloCartela(l)}, {l.rotulo.toLowerCase()}
                     {l.faltam > 0 && l.faltam <= 3 && `: falta ${l.numerosFaltantes.join(", ")}`}
                   </p>
@@ -554,8 +558,8 @@ export function AbasJogo({ roundId, formato, painel, onPainel }: Props) {
             <div key={c.cartelaId} className="rounded-campo border-[1.5px] border-traco p-3">
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-bold">{c.nome}</p>
-                  <p className="truncate text-sm text-apagado">{rotuloCartela(c)}</p>
+                  <p className="wrap-anywhere font-bold">{c.nome}</p>
+                  <p className="wrap-anywhere text-sm text-apagado">{rotuloCartela(c)}</p>
                 </div>
                 <span
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${

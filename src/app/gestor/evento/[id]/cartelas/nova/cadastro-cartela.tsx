@@ -228,7 +228,7 @@ export function CadastroCartela({ eventId, formato, participantes: iniciais }: P
     <div className="flex flex-col gap-5">
       {aviso && <p className="rounded-campo bg-letra-g/12 px-4 py-3 text-sm font-medium text-[#a86a00]">{aviso}</p>}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
         {previa && (
           <div className={`${cx.painel} overflow-hidden p-2`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -261,7 +261,7 @@ export function CadastroCartela({ eventId, formato, participantes: iniciais }: P
       </div>
 
       <div className={`${cx.painel} flex flex-col gap-5 p-4 sm:p-5`}>
-        <div className="grid gap-5 sm:grid-cols-[1fr_200px]">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_200px]">
           <label className="flex flex-col gap-2">
             <span className={cx.rotulo}>De quem é esta cartela?</span>
             <input

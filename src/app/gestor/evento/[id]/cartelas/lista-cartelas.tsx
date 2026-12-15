@@ -68,7 +68,7 @@ export function ListaCartelas({
         {filtrados.map((p) => (
           <li key={p.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="truncate text-lg font-bold">{p.nome}</p>
+              <p className="wrap-anywhere text-lg font-bold">{p.nome}</p>
               <ul className="mt-1 flex flex-wrap gap-1.5">
                 {p.cartelas.map((c) => (
                   <li

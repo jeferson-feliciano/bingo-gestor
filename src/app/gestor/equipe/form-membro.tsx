@@ -16,7 +16,7 @@ export function FormMembro() {
 
   return (
     <form key={versao} action={acao} className="flex flex-col gap-6">
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <label className="flex flex-col gap-2">
           <span className={cx.rotulo}>E-mail</span>
           <input name="email" type="email" required autoComplete="off" className={cx.campo} />
@@ -35,7 +35,7 @@ export function FormMembro() {
         </label>
       </div>
       <Grupo titulo="Papel">
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <Opcao
             tipo="radio"
             nome="papel"

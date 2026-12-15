@@ -39,7 +39,7 @@ async function Equipe() {
           return (
             <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
               <div className="min-w-0">
-                <p className="truncate font-semibold">
+                <p className="wrap-anywhere font-semibold">
                   {m.email ?? (eu ? user.email : "Sem e-mail")}
                   {eu && <span className="ml-2 text-sm font-normal text-apagado">(você)</span>}
                 </p>

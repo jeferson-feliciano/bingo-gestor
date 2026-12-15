@@ -106,7 +106,7 @@ export function TelaParticipante({ token, inicial }: { token: string; inicial: D
 
   return (
     <main className={`mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-5 ${emAndamento ? "pb-32" : ""}`}>
-      <header className="flex items-center justify-between">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <Logo />
         <IndicadorConexao status={conexao} />
       </header>

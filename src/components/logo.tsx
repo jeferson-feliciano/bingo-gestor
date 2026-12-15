@@ -27,7 +27,7 @@ export function Logo({
         ))}
       </span>
       <span
-        className={`font-extrabold tracking-tight ${grande ? "text-2xl" : "text-lg"} ${
+        className={`whitespace-nowrap font-extrabold tracking-tight ${grande ? "text-2xl" : "text-lg"} ${
           nomeSoEmTelaGrande ? "hidden sm:inline" : ""
         }`}
       >
