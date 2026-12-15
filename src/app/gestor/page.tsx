@@ -6,6 +6,7 @@ import { nomeFormato } from "@/lib/engine";
 import { CAMPOS_FORMATO, formatoDoEvento } from "@/lib/formato-evento";
 import { exigirMembro } from "@/lib/server/contexto";
 import { formatarData } from "@/lib/rotulos";
+import { nomeDeAcesso } from "@/lib/usuario";
 import { ExcluirEvento } from "./excluir-evento";
 
 const STATUS_EVENTO: Record<string, { texto: string; classe: string }> = {
@@ -38,7 +39,7 @@ async function ListaEventos() {
         <div className="min-w-0">
           <h1 className={cx.titulo}>Seus eventos</h1>
           <p className="mt-1 break-all text-apagado">
-            {user.email}
+            {nomeDeAcesso(user.email)}
             <span className="ml-2 inline-block break-normal rounded-full bg-papel px-2.5 py-0.5 text-xs font-semibold text-tinta ring-1 ring-traco">
               {admin ? "Gestor" : "Auxiliar"}
             </span>

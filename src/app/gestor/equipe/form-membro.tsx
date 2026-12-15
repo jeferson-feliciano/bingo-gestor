@@ -18,8 +18,19 @@ export function FormMembro() {
     <form key={versao} action={acao} className="flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <label className="flex flex-col gap-2">
-          <span className={cx.rotulo}>E-mail</span>
-          <input name="email" type="email" required autoComplete="off" className={cx.campo} />
+          <span className={cx.rotulo}>Usuário ou e-mail</span>
+          <input
+            name="acesso"
+            type="text"
+            required
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="Ex.: maria.silva"
+            className={cx.campo}
+          />
+          <span className="text-xs text-apagado">Sem e-mail? Crie um usuário: letras sem acento, números e ponto.</span>
         </label>
         <label className="flex flex-col gap-2">
           <span className={cx.rotulo}>Senha inicial</span>

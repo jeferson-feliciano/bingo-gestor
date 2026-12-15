@@ -18,21 +18,27 @@ export default function LayoutGestor({ children }: LayoutProps<"/gestor">) {
           <Link href="/gestor" aria-label="Início">
             <Logo nomeSoEmTelaGrande />
           </Link>
-          <nav className="flex items-center gap-1">
+          <nav className="flex items-center gap-0.5 sm:gap-1">
             <Link
               href="/gestor"
-              className="min-h-10 rounded-campo px-3 py-2.5 text-sm font-medium text-apagado hover:bg-nevoa hover:text-tinta"
+              className="min-h-10 rounded-campo px-2 py-2.5 text-sm sm:px-3 font-medium text-apagado hover:bg-nevoa hover:text-tinta"
             >
               Eventos
             </Link>
             <Link
               href="/gestor/equipe"
-              className="min-h-10 rounded-campo px-3 py-2.5 text-sm font-medium text-apagado hover:bg-nevoa hover:text-tinta"
+              className="min-h-10 rounded-campo px-2 py-2.5 text-sm sm:px-3 font-medium text-apagado hover:bg-nevoa hover:text-tinta"
             >
               Equipe
             </Link>
+            <Link
+              href="/gestor/conta"
+              className="min-h-10 rounded-campo px-2 py-2.5 text-sm sm:px-3 font-medium text-apagado hover:bg-nevoa hover:text-tinta"
+            >
+              Conta
+            </Link>
             <form action={sair}>
-              <button className="min-h-10 rounded-campo px-3 text-sm font-medium text-apagado hover:bg-nevoa hover:text-tinta">
+              <button className="min-h-10 rounded-campo px-2 text-sm sm:px-3 font-medium text-apagado hover:bg-nevoa hover:text-tinta">
                 Sair
               </button>
             </form>

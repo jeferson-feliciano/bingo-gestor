@@ -121,6 +121,16 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 - Pedido feito pelo celular volta a "pendente"; registro `desfazer_premiacao` no histórico
 - Tudo o que uma confirmação grava usa o mesmo horário, e é por ele que o "desfazer" encontra o lote
 
+## ✅ Equipe: usuário, troca de senha e administrador principal
+- Migration `20261215000000_usuario_e_dono.sql` (aplicada no Supabase em 15/12)
+- Pessoa pode entrar com nome de usuário (sem e-mail): o login usa o e-mail interno
+  `usuario@usuarios.bingo-gestor.invalid` (domínio reservado, nunca recebe mensagens). `src/lib/usuario.ts`
+- Login aceita "Usuário ou e-mail"
+- Minha conta (`/gestor/conta`): troca de senha, conferindo a senha atual
+- `organizations.dono`: administrador principal. Só ele exclui pessoas (RLS + action); não pode ser
+  rebaixado nem trocado (triggers). Excluir apaga também a conta de acesso, se a pessoa não estiver em outra
+  equipe; os registros dela ficam sem autor (FKs `on delete set null`)
+
 ## 🐞 Correções
 - Cadastro por foto: a foto ia como texto base64 e passava do limite das Server Actions (1 milhão de
   caracteres) — "Maximum array nesting exceeded". Agora vai como arquivo, dentro de um FormData

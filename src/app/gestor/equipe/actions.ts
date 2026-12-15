@@ -3,11 +3,24 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { exigirAdmin } from "@/lib/server/contexto";
+import { donoDaOrganizacao } from "@/lib/server/equipe";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { emailDeLogin, MENSAGEM_USUARIO, normalizarUsuario, REGRA_USUARIO } from "@/lib/usuario";
 import type { EstadoForm } from "../actions";
 
 const esquemaMembro = z.object({
-  email: z.email("Informe um e-mail válido.").transform((e) => e.trim().toLowerCase()),
+  // Usuário (sem @) ou e-mail.
+  acesso: z
+    .string()
+    .trim()
+    .min(1, "Informe o usuário ou o e-mail.")
+    .superRefine((v, ctx) => {
+      if (v.includes("@")) {
+        if (!z.email().safeParse(v).success) ctx.addIssue({ code: "custom", message: "Informe um e-mail válido." });
+      } else if (!REGRA_USUARIO.test(normalizarUsuario(v))) {
+        ctx.addIssue({ code: "custom", message: MENSAGEM_USUARIO });
+      }
+    }),
   senha: z.string().min(8, "A senha inicial precisa ter pelo menos 8 caracteres."),
   papel: z.enum(["admin", "auxiliar"], { message: "Escolha o papel." }),
 });
@@ -16,12 +29,15 @@ const esquemaMembro = z.object({
 export async function adicionarMembro(_: EstadoForm, form: FormData): Promise<EstadoForm> {
   const { db, organizationId } = await exigirAdmin();
   const dados = esquemaMembro.safeParse({
-    email: form.get("email"),
+    acesso: form.get("acesso"),
     senha: form.get("senha"),
     papel: form.get("papel"),
   });
   if (!dados.success) return { erro: dados.error.issues[0].message };
-  const { email, senha, papel } = dados.data;
+  const { acesso, senha, papel } = dados.data;
+  const porUsuario = !acesso.includes("@");
+  const usuario = porUsuario ? normalizarUsuario(acesso) : null;
+  const email = emailDeLogin(acesso);
 
   const admin = criarClienteAdmin();
   let userId: string | null = null;
@@ -35,6 +51,7 @@ export async function adicionarMembro(_: EstadoForm, form: FormData): Promise<Es
   if (criado?.user) {
     userId = criado.user.id;
   } else if (error && /already|registered|exists/i.test(error.message)) {
+    if (porUsuario) return { erro: `O usuário ${usuario} já existe. Escolha outro nome.` };
     // Já tem conta: só adiciona à equipe (a senha dela não muda).
     for (let page = 1; page <= 20 && !userId; page++) {
       const { data } = await admin.auth.admin.listUsers({ page, perPage: 200 });
@@ -44,11 +61,18 @@ export async function adicionarMembro(_: EstadoForm, form: FormData): Promise<Es
     }
     contaExistente = Boolean(userId);
   }
-  if (!userId) return { erro: "Não foi possível criar a conta. Confira o e-mail e tente de novo." };
+  if (!userId) {
+    if (error) console.error("Falha ao criar conta da equipe", error.message);
+    return {
+      erro: porUsuario
+        ? "Não foi possível criar o usuário. Tente outro nome."
+        : "Não foi possível criar a conta. Confira o e-mail e tente de novo.",
+    };
+  }
 
   const { error: erroMembro } = await db
     .from("organization_members")
-    .insert({ organization_id: organizationId, user_id: userId, papel, email });
+    .insert({ organization_id: organizationId, user_id: userId, papel, email: porUsuario ? null : email, usuario });
   if (erroMembro) {
     return {
       erro: erroMembro.code === "23505" ? "Essa pessoa já faz parte da equipe." : "Não foi possível adicionar.",
@@ -56,10 +80,11 @@ export async function adicionarMembro(_: EstadoForm, form: FormData): Promise<Es
   }
 
   revalidatePath("/gestor/equipe");
+  const quem = usuario ?? email;
   return {
     ok: contaExistente
-      ? `${email} já tinha conta e entrou na equipe. Ela usa a senha que já tinha.`
-      : `${email} entrou na equipe. Passe o e-mail e a senha inicial para essa pessoa.`,
+      ? `${quem} já tinha conta e entrou na equipe. Ela usa a senha que já tinha.`
+      : `${quem} entrou na equipe. Passe o ${porUsuario ? "usuário" : "e-mail"} e a senha inicial para essa pessoa.`,
   };
 }
 
@@ -74,6 +99,9 @@ async function contarAdmins(db: Awaited<ReturnType<typeof exigirAdmin>>["db"], o
 
 export async function alterarPapel(userId: string, papel: "admin" | "auxiliar"): Promise<EstadoForm> {
   const { db, organizationId, user } = await exigirAdmin();
+  if (papel !== "admin" && userId === (await donoDaOrganizacao(db, organizationId))) {
+    return { erro: "O administrador principal precisa continuar como gestor." };
+  }
   if (userId === user.id && papel !== "admin" && (await contarAdmins(db, organizationId)) <= 1) {
     return { erro: "Você é o único gestor. Promova outra pessoa antes de mudar o seu papel." };
   }
@@ -87,15 +115,45 @@ export async function alterarPapel(userId: string, papel: "admin" | "auxiliar"):
   return { ok: "Papel alterado." };
 }
 
+/**
+ * Exclui a pessoa da equipe (só o administrador principal). Se ela não participa de outra equipe,
+ * a conta de acesso também é apagada: o login deixa de funcionar e o nome de usuário fica livre.
+ */
 export async function removerMembro(userId: string): Promise<EstadoForm> {
   const { db, organizationId, user } = await exigirAdmin();
-  if (userId === user.id) return { erro: "Você não pode remover a si mesmo." };
-  const { error } = await db
+  if (user.id !== (await donoDaOrganizacao(db, organizationId))) {
+    return { erro: "Só o administrador principal pode excluir pessoas da equipe." };
+  }
+  if (userId === user.id) return { erro: "Você não pode excluir a si mesmo." };
+
+  const { data: removidos, error } = await db
     .from("organization_members")
     .delete()
     .eq("organization_id", organizationId)
+    .eq("user_id", userId)
+    .select("user_id");
+  if (error || !removidos?.length) return { erro: "Não foi possível excluir." };
+
+  const admin = criarClienteAdmin();
+  const { count } = await admin
+    .from("organization_members")
+    .select("user_id", { count: "exact", head: true })
     .eq("user_id", userId);
-  if (error) return { erro: "Não foi possível remover." };
+  let aviso = "";
+  if ((count ?? 0) === 0) {
+    const { error: erroConta } = await admin.auth.admin.deleteUser(userId);
+    if (erroConta) {
+      console.error("Falha ao apagar a conta", erroConta.message);
+      aviso = " A conta de acesso não pôde ser apagada, mas ela já não vê nada desta equipe.";
+    }
+  }
+
+  await db.from("audit_log").insert({
+    organization_id: organizationId,
+    actor: user.id,
+    acao: "excluir_membro",
+    payload: { user_id: userId },
+  });
   revalidatePath("/gestor/equipe");
-  return { ok: "Pessoa removida da equipe." };
+  return { ok: `Pessoa excluída da equipe.${aviso}` };
 }

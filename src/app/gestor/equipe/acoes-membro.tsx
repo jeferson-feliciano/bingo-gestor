@@ -8,10 +8,12 @@ export function AcoesMembro({
   userId,
   papel,
   eu,
+  podeExcluir,
 }: {
   userId: string;
   papel: "admin" | "auxiliar";
   eu: boolean;
+  podeExcluir: boolean;
 }) {
   const [pendente, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
@@ -24,7 +26,7 @@ export function AcoesMembro({
     });
 
   const remover = () => {
-    if (!window.confirm("Remover esta pessoa da equipe? Ela perde o acesso aos eventos.")) return;
+    if (!window.confirm("Excluir esta pessoa da equipe? O acesso dela ao sistema é apagado.")) return;
     iniciar(async () => {
       setErro(null);
       const r = await removerMembro(userId);
@@ -45,9 +47,9 @@ export function AcoesMembro({
           <option value="admin">Gestor</option>
           <option value="auxiliar">Ajudante</option>
         </select>
-        {!eu && (
+        {podeExcluir && !eu && (
           <button type="button" onClick={remover} disabled={pendente} className={cx.botaoPerigo}>
-            Remover
+            Excluir
           </button>
         )}
       </div>

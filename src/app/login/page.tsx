@@ -5,11 +5,12 @@ import { Suspense, useState } from "react";
 import { Logo } from "@/components/logo";
 import { cx } from "@/components/ui";
 import { criarClienteNavegador } from "@/lib/supabase/client";
+import { emailDeLogin } from "@/lib/usuario";
 
 function FormLogin() {
   const router = useRouter();
   const params = useSearchParams();
-  const [email, setEmail] = useState("");
+  const [acesso, setAcesso] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -19,10 +20,10 @@ function FormLogin() {
     setErro(null);
     setEnviando(true);
     const supabase = criarClienteNavegador();
-    const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
+    const { error } = await supabase.auth.signInWithPassword({ email: emailDeLogin(acesso), password: senha });
     setEnviando(false);
     if (error) {
-      setErro("E-mail ou senha incorretos.");
+      setErro("Usuário, e-mail ou senha incorretos.");
       return;
     }
     router.replace(params.get("voltar") ?? "/gestor");
@@ -32,13 +33,16 @@ function FormLogin() {
   return (
     <form onSubmit={entrar} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
-        <span className={cx.rotulo}>E-mail</span>
+        <span className={cx.rotulo}>Usuário ou e-mail</span>
         <input
-          type="email"
+          type="text"
           required
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          value={acesso}
+          onChange={(e) => setAcesso(e.target.value)}
           className={cx.campo}
         />
       </label>
