@@ -26,8 +26,11 @@ function gradeVazia(formato: Formato): Grade {
   return Array.from({ length: linhas }, () => Array.from({ length: colunas }, () => null));
 }
 
-/** Reduz a foto no próprio celular (máx. 1600 px, JPEG) antes de enviar. */
-async function prepararFoto(arquivo: File): Promise<string> {
+/**
+ * Reduz a foto no próprio celular (máx. 1600 px, JPEG) antes de enviar.
+ * Vai como arquivo (Blob): um texto base64 longo é recusado pelas Server Actions.
+ */
+async function prepararFoto(arquivo: File): Promise<Blob> {
   const bitmap = await createImageBitmap(arquivo);
   const escala = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -35,7 +38,9 @@ async function prepararFoto(arquivo: File): Promise<string> {
   canvas.height = Math.round(bitmap.height * escala);
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  return canvas.toDataURL("image/jpeg", 0.85);
+  return new Promise((resolver, rejeitar) =>
+    canvas.toBlob((b) => (b ? resolver(b) : rejeitar(new Error("toBlob"))), "image/jpeg", 0.85),
+  );
 }
 
 export function CadastroCartela({ eventId, formato, participantes: iniciais }: Props) {
@@ -75,10 +80,20 @@ export function CadastroCartela({ eventId, formato, participantes: iniciais }: P
     setErro(null);
     setAviso(null);
     setEtapa("lendo");
+    let foto: Blob;
     try {
-      const dataUrl = await prepararFoto(arquivo);
-      setPrevia(dataUrl);
-      const r = await lerCartela(eventId, dataUrl);
+      foto = await prepararFoto(arquivo);
+    } catch {
+      setErro("Não consegui abrir essa foto. Tente de novo.");
+      setEtapa("foto");
+      if (entradaFoto.current) entradaFoto.current.value = "";
+      return;
+    }
+    setPrevia(URL.createObjectURL(foto));
+    try {
+      const dados = new FormData();
+      dados.append("foto", foto, "cartela.jpg");
+      const r = await lerCartela(eventId, dados);
       if (r.ok) {
         setGrade(r.grade);
         setSerial(r.serial ?? "");
@@ -92,7 +107,7 @@ export function CadastroCartela({ eventId, formato, participantes: iniciais }: P
       }
       setEtapa("conferir");
     } catch {
-      setErro("Não consegui abrir essa foto. Tente de novo.");
+      setErro("Não consegui enviar a foto. Confira a internet e tente de novo.");
       setEtapa("foto");
     } finally {
       if (entradaFoto.current) entradaFoto.current.value = "";

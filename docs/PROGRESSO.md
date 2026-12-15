@@ -121,6 +121,10 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
 - Pedido feito pelo celular volta a "pendente"; registro `desfazer_premiacao` no histórico
 - Tudo o que uma confirmação grava usa o mesmo horário, e é por ele que o "desfazer" encontra o lote
 
+## 🐞 Correções
+- Cadastro por foto: a foto ia como texto base64 e passava do limite das Server Actions (1 milhão de
+  caracteres) — "Maximum array nesting exceeded". Agora vai como arquivo, dentro de um FormData
+
 ## ⏭️ Ideias para depois
 - Testes de ponta a ponta (Playwright) contra um Supabase de teste
 - Mostrar o empate também na TV

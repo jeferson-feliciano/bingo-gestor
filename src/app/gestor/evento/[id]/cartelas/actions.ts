@@ -28,22 +28,28 @@ async function carregarEvento(db: Awaited<ReturnType<typeof exigirMembro>>["db"]
 }
 
 /** Guarda a foto e lê os números com o Claude. A grade volta para o gestor conferir. */
-export async function lerCartela(eventId: string, dataUrl: string): Promise<ResultadoLeituraFoto> {
+export async function lerCartela(eventId: string, dados: FormData): Promise<ResultadoLeituraFoto> {
   const { db, organizationId } = await exigirMembro();
   const evento = await carregarEvento(db, eventId);
   if (!evento) return { ok: false, erro: "Evento não encontrado." };
   const formato = formatoDoEvento(evento);
 
-  const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(dataUrl);
-  if (!m) return { ok: false, erro: "Formato de imagem não suportado. Use JPG ou PNG." };
-  const mediaType = m[1] as "image/jpeg" | "image/png" | "image/webp";
-  const base64 = m[2];
+  const foto = dados.get("foto");
+  const tipos = ["image/jpeg", "image/png", "image/webp"] as const;
+  type TipoFoto = (typeof tipos)[number];
+  if (!(foto instanceof Blob) || !tipos.includes(foto.type as TipoFoto)) {
+    return { ok: false, erro: "Formato de imagem não suportado. Use JPG ou PNG." };
+  }
+  if (foto.size > 3_500_000) return { ok: false, erro: "Foto grande demais. Tire outra foto." };
+  const mediaType = foto.type as TipoFoto;
+  const bytes = Buffer.from(await foto.arrayBuffer());
+  const base64 = bytes.toString("base64");
 
   // Guarda a foto (falha aqui não impede a leitura).
   let fotoPath: string | null = `${organizationId}/${eventId}/${randomUUID()}.${mediaType.split("/")[1]}`;
   const { error: erroFoto } = await db.storage
     .from("cartelas")
-    .upload(fotoPath, Buffer.from(base64, "base64"), { contentType: mediaType });
+    .upload(fotoPath, bytes, { contentType: mediaType });
   if (erroFoto) fotoPath = null;
 
   if (!leituraDisponivel()) {
