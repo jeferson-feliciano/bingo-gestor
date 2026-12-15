@@ -139,6 +139,16 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
   troca as variáveis de cor; por enquanto só na tela inicial
 - Respeita "reduzir movimento"; pausa quando a tela não está visível
 
+## ✅ Links novos e recuperação de senha
+- "Cancelar este link e gerar outro" no QR do participante e "Trocar link da TV" na página do evento
+  (`links-actions.ts`, só gestor, com auditoria). Tela aberta com link antigo mostra "Este link não vale mais"
+- Página 404 em português (`app/not-found.tsx`)
+- Administrador principal define senha nova para alguém da equipe (botão "Nova senha"; service role)
+- "Esqueci minha senha" no login (só para quem entra com e-mail): `resetPasswordForEmail` →
+  `/auth/confirmar` (troca o código PKCE por sessão) → `/gestor/conta/nova-senha`. O link precisa ser aberto
+  no mesmo navegador. Supabase: Redirect URLs precisa aceitar `https://bingo-gestor.vercel.app/**`
+- Login: `voltar` só aceita caminhos do próprio sistema
+
 ## 🐞 Correções
 - Cadastro por foto: a foto ia como texto base64 e passava do limite das Server Actions (1 milhão de
   caracteres) — "Maximum array nesting exceeded". Agora vai como arquivo, dentro de um FormData

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { QrParticipante } from "@/components/qr-participante";
 import { cx } from "@/components/ui";
+import { novoLinkParticipante } from "../links-actions";
 import { excluirCartela } from "./actions";
 
 export interface ParticipanteComCartelas {
@@ -26,6 +27,28 @@ export function ListaCartelas({
   const [busca, setBusca] = useState("");
   const [qr, setQr] = useState<ParticipanteComCartelas | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [avisoQr, setAvisoQr] = useState<string | null>(null);
+
+  const abrirQr = (p: ParticipanteComCartelas | null) => {
+    setAvisoQr(null);
+    setQr(p);
+  };
+
+  const gerarNovoLink = () => {
+    if (!qr) return;
+    if (
+      !window.confirm(
+        `Gerar um link novo para ${qr.nome}? O QR code antigo para de funcionar, inclusive no celular dela.`,
+      )
+    )
+      return;
+    iniciar(async () => {
+      const r = await novoLinkParticipante(eventId, qr.id);
+      if (!r.ok) return setAvisoQr(r.erro);
+      setQr({ ...qr, token: r.token });
+      setAvisoQr("Link novo gerado. Peça para a pessoa ler este QR code.");
+    });
+  };
   const [pendente, iniciar] = useTransition();
 
   const termo = busca.trim().toLowerCase();
@@ -93,7 +116,7 @@ export function ListaCartelas({
               </ul>
             </div>
             {cartelaDigital && (
-              <button type="button" onClick={() => setQr(p)} className={cx.botaoSecundario}>
+              <button type="button" onClick={() => abrirQr(p)} className={cx.botaoSecundario}>
                 Mostrar QR code
               </button>
             )}
@@ -111,10 +134,21 @@ export function ListaCartelas({
         >
           <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-painel bg-papel p-6 text-center">
             <p className="text-xl font-extrabold">{qr.nome}</p>
-            <QrParticipante token={qr.token} />
-            <button type="button" onClick={() => setQr(null)} className={`${cx.botao} w-full`}>
+            <QrParticipante key={qr.token} token={qr.token} />
+            {avisoQr && <p className="text-sm font-semibold text-letra-n">{avisoQr}</p>}
+            <button type="button" onClick={() => abrirQr(null)} className={`${cx.botao} w-full`}>
               Fechar
             </button>
+            {podeExcluir && (
+              <button
+                type="button"
+                onClick={gerarNovoLink}
+                disabled={pendente}
+                className="min-h-11 text-sm font-semibold text-apagado underline underline-offset-4 hover:text-letra-i"
+              >
+                {pendente ? "Gerando…" : "Cancelar este link e gerar outro"}
+              </button>
+            )}
           </div>
         </div>
       )}

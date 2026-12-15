@@ -78,7 +78,7 @@ export function VisaoEvento({
           <Link href={`/gestor/evento/${evento.id}/relatorio`} className={cx.botaoSecundario}>
             Relatório
           </Link>
-          <LinkTV tvToken={evento.tv_token} />
+          <LinkTV tvToken={evento.tv_token} trocar={admin ? { eventId: evento.id } : undefined} />
         </div>
       </header>
 

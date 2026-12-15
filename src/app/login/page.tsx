@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Logo } from "@/components/logo";
@@ -26,7 +27,9 @@ function FormLogin() {
       setErro("Usuário, e-mail ou senha incorretos.");
       return;
     }
-    router.replace(params.get("voltar") ?? "/gestor");
+    // Só volta para páginas do próprio sistema.
+    const voltar = params.get("voltar");
+    router.replace(voltar && voltar.startsWith("/") && !voltar.startsWith("//") ? voltar : "/gestor");
     router.refresh();
   }
 
@@ -64,6 +67,12 @@ function FormLogin() {
       >
         {enviando ? "Entrando..." : "Entrar"}
       </button>
+      <Link
+        href="/login/esqueci"
+        className="self-center py-2 text-sm font-semibold text-apagado underline underline-offset-4 hover:text-tinta"
+      >
+        Esqueci minha senha
+      </Link>
     </form>
   );
 }

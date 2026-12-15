@@ -19,7 +19,7 @@ export function QrParticipante({ token, tamanho = 280 }: { token: string; tamanh
   }, [token, tamanho]);
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex w-full min-w-0 flex-col items-center gap-3">
       <div
         className="flex items-center justify-center rounded-painel bg-papel p-3 ring-1 ring-traco"
         style={{ width: tamanho + 24, height: tamanho + 24 }}
@@ -31,7 +31,7 @@ export function QrParticipante({ token, tamanho = 280 }: { token: string; tamanh
           <span className="text-sm text-apagado">Gerando QR code…</span>
         )}
       </div>
-      {link && <p className="max-w-full truncate text-xs text-apagado">{link}</p>}
+      {link && <p className="w-full truncate text-center text-xs text-apagado">{link}</p>}
     </div>
   );
 }

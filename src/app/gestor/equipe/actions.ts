@@ -157,3 +157,41 @@ export async function removerMembro(userId: string): Promise<EstadoForm> {
   revalidatePath("/gestor/equipe");
   return { ok: `Pessoa excluída da equipe.${aviso}` };
 }
+
+/**
+ * Define uma senha nova para alguém da equipe que esqueceu a dela (só o administrador principal).
+ * A própria senha cada um troca em Minha conta.
+ */
+export async function redefinirSenhaMembro(userId: string, senha: string): Promise<EstadoForm> {
+  const { db, organizationId, user } = await exigirAdmin();
+  if (user.id !== (await donoDaOrganizacao(db, organizationId))) {
+    return { erro: "Só o administrador principal pode definir a senha de outra pessoa." };
+  }
+  if (userId === user.id) return { erro: "Para a sua senha, use Minha conta." };
+  if (senha.length < 8) return { erro: "A nova senha precisa ter pelo menos 8 caracteres." };
+
+  const { data: membro } = await db
+    .from("organization_members")
+    .select("user_id")
+    .eq("organization_id", organizationId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!membro) return { erro: "Essa pessoa não está na sua equipe." };
+
+  const { error } = await criarClienteAdmin().auth.admin.updateUserById(userId, { password: senha });
+  if (error) {
+    console.error("Falha ao redefinir senha", error.message);
+    return {
+      erro: /weak|short|characters/i.test(error.message)
+        ? "Essa senha é fraca demais. Use uma mais longa, com letras e números."
+        : "Não foi possível definir a nova senha.",
+    };
+  }
+  await db.from("audit_log").insert({
+    organization_id: organizationId,
+    actor: user.id,
+    acao: "redefinir_senha_membro",
+    payload: { user_id: userId },
+  });
+  return { ok: "Senha nova definida. Passe para a pessoa; ela pode trocar depois em Minha conta." };
+}

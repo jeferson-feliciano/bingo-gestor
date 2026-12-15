@@ -8,13 +8,16 @@ import { corDoNumero } from "@/lib/cores";
 import type { EstadoPublico } from "@/lib/estado-publico";
 import { useCanalEvento, type StatusConexao } from "@/lib/realtime/use-canal-evento";
 import { AVISO_DORMIDO_TV } from "@/lib/rotulos";
+import { LinkCancelado } from "@/components/link-cancelado";
 
 export function TelaTV({ token, estadoInicial }: { token: string; estadoInicial: EstadoPublico }) {
   const [estado, setEstado] = useState(estadoInicial);
+  const [cancelado, setCancelado] = useState(false);
 
   const atualizar = useCallback(async () => {
     try {
       const r = await fetch(`/api/tv/${token}`, { cache: "no-store" });
+      if (r.status === 404) setCancelado(true);
       if (r.ok) setEstado(await r.json());
     } catch {
       // Sem rede: mantém o último estado; o indicador mostra "Reconectando".
@@ -22,6 +25,13 @@ export function TelaTV({ token, estadoInicial }: { token: string; estadoInicial:
   }, [token]);
   const conexao = useCanalEvento(token, atualizar, 10000);
 
+  if (cancelado) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-[#0b0d1f] text-white">
+        <LinkCancelado grande />
+      </div>
+    );
+  }
   return <VisualTV estado={estado} conexao={conexao} />;
 }
 

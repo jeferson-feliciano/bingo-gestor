@@ -1,11 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { cx } from "@/components/ui";
+import { novoLinkTV } from "./links-actions";
 
-export function LinkTV({ tvToken }: { tvToken: string }) {
+export function LinkTV({ tvToken, trocar }: { tvToken: string; trocar?: { eventId: string } }) {
   const [copiado, setCopiado] = useState(false);
-  const caminho = `/tv/${tvToken}`;
+  const [token, setToken] = useState(tvToken);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [pendente, iniciar] = useTransition();
+  const caminho = `/tv/${token}`;
+
+  function gerarNovo() {
+    if (!trocar) return;
+    if (!window.confirm("Gerar um link novo para a TV? A TV aberta com o link atual para de funcionar.")) return;
+    iniciar(async () => {
+      const r = await novoLinkTV(trocar.eventId);
+      if (!r.ok) return setAviso(r.erro);
+      setToken(r.token);
+      setAviso("Link novo gerado. Abra a TV de novo com ele.");
+    });
+  }
 
   async function copiar() {
     try {
@@ -29,6 +44,17 @@ export function LinkTV({ tvToken }: { tvToken: string }) {
       <button type="button" onClick={copiar} className={cx.botaoSecundario}>
         {copiado ? "Link copiado" : "Copiar link da TV"}
       </button>
+      {trocar && (
+        <button
+          type="button"
+          onClick={gerarNovo}
+          disabled={pendente}
+          className="min-h-11 px-2 text-sm font-semibold text-apagado underline underline-offset-4 hover:text-letra-i"
+        >
+          {pendente ? "Gerando…" : "Trocar link da TV"}
+        </button>
+      )}
+      {aviso && <p className="w-full text-sm font-semibold text-letra-n">{aviso}</p>}
     </div>
   );
 }

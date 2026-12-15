@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { Bola } from "@/components/bola";
 import { IndicadorConexao } from "@/components/indicador-conexao";
+import { LinkCancelado } from "@/components/link-cancelado";
 import { Logo } from "@/components/logo";
 import { cx } from "@/components/ui";
 import { HEX_LETRA, letraDaCor, type Letra } from "@/lib/cores";
@@ -62,17 +63,20 @@ function useMarcas(token: string): Marcas {
 
 export function TelaParticipante({ token, inicial }: { token: string; inicial: DadosParticipante }) {
   const [dados, setDados] = useState(inicial);
+  const [cancelado, setCancelado] = useState(false);
   const marcas = useMarcas(token);
 
   const atualizar = useCallback(async () => {
     try {
       const r = await fetch(`/api/p/${token}`, { cache: "no-store" });
+      if (r.status === 404) setCancelado(true);
       if (r.ok) setDados(await r.json());
     } catch {
       // Sem rede: mantém o último estado.
     }
   }, [token]);
   const conexao = useCanalEvento(dados.evento.tvToken, atualizar, 10000);
+  const cancelamento = cancelado ? <LinkCancelado /> : null;
 
   const { evento, estado, cartelas } = dados;
   const formato = evento.formato;
@@ -88,6 +92,7 @@ export function TelaParticipante({ token, inicial }: { token: string; inicial: D
     setEnviandoBingo(true);
     try {
       const r = await fetch(`/api/p/${token}/bingo`, { method: "POST" });
+      if (r.status === 404) setCancelado(true);
       setResposta(await r.json());
     } catch {
       setResposta({ status: "sem_rodada", mensagem: "Sem conexão. Tente de novo ou fale com o gestor." });
@@ -103,6 +108,8 @@ export function TelaParticipante({ token, inicial }: { token: string; inicial: D
     else lista.add(n);
     salvarMarcas(token, { ...marcas, [codigo]: [...lista] });
   };
+
+  if (cancelamento) return cancelamento;
 
   return (
     <main className={`mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-5 ${emAndamento ? "pb-32" : ""}`}>
