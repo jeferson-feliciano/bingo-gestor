@@ -131,6 +131,14 @@ Referência: seção 10 de [`PROMPT.md`](PROMPT.md).
   rebaixado nem trocado (triggers). Excluir apaga também a conta de acesso, se a pessoa não estiver em outra
   equipe; os registros dela ficam sem autor (FKs `on delete set null`)
 
+## ✅ Tela inicial animada
+- `src/app/_inicio/`: bolinhas com física em canvas (gravidade, quique, colisão; arrastar e arremessar,
+  tocar no vazio faz pular, saltos sozinhas de tempos em tempos; param com o número de pé)
+- Demonstração de sorteio: a bola sorteada cai no meio das outras
+- Tema claro/escuro (botão no topo; salvo no aparelho; na 1ª visita segue o sistema). Classe `.tema-escuro`
+  troca as variáveis de cor; por enquanto só na tela inicial
+- Respeita "reduzir movimento"; pausa quando a tela não está visível
+
 ## 🐞 Correções
 - Cadastro por foto: a foto ia como texto base64 e passava do limite das Server Actions (1 milhão de
   caracteres) — "Maximum array nesting exceeded". Agora vai como arquivo, dentro de um FormData

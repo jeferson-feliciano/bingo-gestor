@@ -61,3 +61,44 @@ body {
     animation: none;
   }
 }
+
+/* Tema escuro (tela inicial): as cores base viram variáveis escuras dentro do bloco. */
+.tema-escuro {
+  --color-tinta: #eef0ff;
+  --color-nevoa: #0e1024;
+  --color-papel: #171a35;
+  --color-traco: #2a2f56;
+  --color-apagado: #9aa0c7;
+  color-scheme: dark;
+}
+
+/* Bola sorteada na demonstração: cai e quica no lugar. */
+@keyframes cai-e-quica {
+  0% {
+    transform: translateY(-140%) scale(0.9);
+    opacity: 0;
+  }
+  45% {
+    transform: translateY(0) scale(1.06, 0.92);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(-14%) scale(0.98, 1.03);
+  }
+  82% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cai-e-quica {
+  animation: cai-e-quica 0.75s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-e-quica {
+    animation: none;
+  }
+}
